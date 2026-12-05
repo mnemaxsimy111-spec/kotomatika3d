@@ -1,0 +1,2363 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>КотоМатика 3D — Академия Мурзика (1–4 класс)</title>
+<style>
+  :root {
+    --bg1: #0b1120;
+    --bg2: #1e293b;
+    --card: rgba(30, 41, 59, 0.92);
+    --card-border: rgba(148, 163, 184, 0.24);
+    --accent: #f59e0b;
+    --accent2: #38bdf8;
+    --green: #22c55e;
+    --red: #ef4444;
+    --purple: #a855f7;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(circle at top, #1e3a5f 0%, #0b1120 72%);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    outline: none;
+    transition: transform 0.14s ease, filter 0.14s ease, background 0.2s ease;
+  }
+  button:active { transform: scale(0.96); }
+
+  /* Верхняя панель */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    background: rgba(11, 17, 32, 0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--card-border);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: #fbbf24;
+  }
+  .stats-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+  }
+  .pill {
+    background: rgba(51, 65, 85, 0.88);
+    border: 1px solid var(--card-border);
+    padding: 5px 10px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 700;
+  }
+  .mood-pill { background: rgba(34, 197, 94, 0.18); border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
+  .mood-pill.warn { background: rgba(245, 158, 11, 0.22); border-color: rgba(245, 158, 11, 0.55); color: #fcd34d; }
+  .mood-pill.bad { background: rgba(239, 68, 68, 0.24); border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; }
+
+  /* Вкладки навигации */
+  .nav-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 12px 4px;
+    max-width: 1040px;
+    margin: 0 auto;
+  }
+  .nav-btn {
+    flex: 1;
+    max-width: 250px;
+    padding: 10px 8px;
+    border-radius: 14px;
+    background: rgba(30, 41, 59, 0.9);
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 0.86rem;
+    border: 1px solid var(--card-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .nav-btn.active {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #0f172a;
+    border-color: #fbbf24;
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+  }
+
+  /* Контейнер экранов */
+  .container {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 10px 12px 40px;
+  }
+  .screen { display: none; animation: fadeIn 0.22s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* 3D Сцена */
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 375px;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    background: radial-gradient(circle at 50% 42%, #243b55 0%, #141e30 100%);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+  }
+  .canvas-wrap.room-size { height: 445px; }
+  canvas.scene3d {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+
+  /* Компактное облачко речи строго в верхнем левом углу без перекрытия Мурзика и кнопок */
+  .speech-bubble {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    max-width: min(360px, calc(100% - 24px));
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(6px);
+    color: #f8fafc;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    padding: 7px 12px;
+    border-radius: 14px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.32;
+    text-align: left;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  .cam-controls {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    display: flex;
+    gap: 6px;
+    z-index: 10;
+  }
+  .cam-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.86);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    font-size: 1rem;
+    font-weight: 800;
+  }
+  .cam-hint {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    max-width: calc(100% - 155px);
+    background: rgba(15, 23, 42, 0.74);
+    color: #e2e8f0;
+    font-size: 0.73rem;
+    padding: 5px 10px;
+    border-radius: 999px;
+    pointer-events: none;
+    z-index: 5;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Переключатель тем комнаты */
+  .theme-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 8px 12px;
+    margin-top: 10px;
+  }
+  .theme-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .theme-btn {
+    padding: 6px 11px;
+    border-radius: 10px;
+    background: rgba(51, 65, 85, 0.85);
+    color: #cbd5e1;
+    font-size: 0.78rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+  }
+  .theme-btn.active {
+    background: linear-gradient(135deg, #38bdf8, #0284c7);
+    color: #fff;
+    border-color: #bae6fd;
+  }
+  .place-all-btn {
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: rgba(34, 197, 94, 0.2);
+    color: #86efac;
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+
+  /* Карточки на главной */
+  .hero-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .big-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 16px;
+    text-align: left;
+    color: var(--text);
+  }
+  .big-card h3 { font-size: 1.05rem; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+  .big-card p { font-size: 0.83rem; color: var(--muted); line-height: 1.38; }
+  .big-card.gold { border-color: rgba(245, 158, 11, 0.45); background: linear-gradient(145deg, rgba(245, 158, 11, 0.16), rgba(30, 41, 59, 0.92)); }
+  .big-card.blue { border-color: rgba(56, 189, 248, 0.45); background: linear-gradient(145deg, rgba(56, 189, 248, 0.16), rgba(30, 41, 59, 0.92)); }
+  .big-card.purple { border-color: rgba(168, 85, 247, 0.45); background: linear-gradient(145deg, rgba(168, 85, 247, 0.16), rgba(30, 41, 59, 0.92)); }
+
+  /* Шкалы и вкладки домика */
+  .bars-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 10px 0;
+  }
+  .bar-box {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 8px 12px;
+  }
+  .bar-label { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; }
+  .bar-track { height: 9px; background: rgba(15, 23, 42, 0.8); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+  .subtabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0;
+  }
+  .subtab {
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: rgba(30, 41, 59, 0.9);
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 0.82rem;
+    border: 1px solid var(--card-border);
+  }
+  .subtab.active {
+    background: #38bdf8;
+    color: #0f172a;
+    border-color: #7dd3fc;
+  }
+
+  .shop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .item-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 11px 9px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .item-card.previewing {
+    border: 2px solid #38bdf8;
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.4);
+    background: rgba(56, 189, 248, 0.12);
+  }
+  .item-card.equipped {
+    border: 2px solid #22c55e;
+    background: rgba(34, 197, 94, 0.14);
+  }
+  .item-icon { font-size: 1.9rem; }
+  .item-name { font-size: 0.83rem; font-weight: 700; line-height: 1.25; }
+  .item-desc { font-size: 0.72rem; color: var(--muted); }
+  .item-btn {
+    padding: 7px 8px;
+    border-radius: 10px;
+    font-size: 0.77rem;
+    font-weight: 800;
+    background: rgba(51, 65, 85, 0.95);
+    color: #fff;
+  }
+  .item-btn.buy { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; }
+  .item-btn.confirm-step { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; }
+  .item-btn.owned { background: rgba(34, 197, 94, 0.25); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.4); }
+
+  .fur-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .fur-btn {
+    padding: 9px 13px;
+    border-radius: 12px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    color: #fff;
+    font-size: 0.84rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .fur-dot { width: 15px; height: 15px; border-radius: 50%; display: inline-block; border: 1px solid #fff; }
+
+  /* Темы и контрольные */
+  .grade-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .grade-btn {
+    flex: 1;
+    padding: 10px;
+    border-radius: 14px;
+    background: var(--card);
+    color: var(--muted);
+    font-weight: 800;
+    border: 1px solid var(--card-border);
+  }
+  .grade-btn.active {
+    background: linear-gradient(135deg, #38bdf8, #2563eb);
+    color: #fff;
+    border-color: #93c5fd;
+  }
+
+  .topics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+    gap: 10px;
+  }
+  .topic-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .topic-title { font-weight: 800; font-size: 0.94rem; margin-bottom: 3px; }
+  .topic-sub { font-size: 0.78rem; color: var(--muted); }
+  .topic-btns { display: flex; gap: 7px; }
+  .t-btn {
+    flex: 1;
+    padding: 8px 8px;
+    border-radius: 11px;
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+  .t-btn.train { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
+  .t-btn.work { background: rgba(245, 158, 11, 0.22); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+
+  /* Тренажёр заданий */
+  .quiz-box {
+    background: var(--card);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 20px;
+    padding: 18px;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .quiz-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+  .q-text {
+    font-size: 1.22rem;
+    font-weight: 800;
+    line-height: 1.4;
+    background: rgba(15, 23, 42, 0.75);
+    padding: 16px;
+    border-radius: 16px;
+    margin-bottom: 14px;
+    border: 1px solid var(--card-border);
+  }
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .opt-btn {
+    padding: 13px 10px;
+    border-radius: 14px;
+    background: rgba(51, 65, 85, 0.88);
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 800;
+    border: 1px solid var(--card-border);
+  }
+  .opt-btn.correct { background: #16a34a; border-color: #4ade80; }
+  .opt-btn.wrong { background: #dc2626; border-color: #f87171; }
+
+  .explain-box {
+    margin-top: 14px;
+    padding: 13px;
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.9);
+    border-left: 4px solid #38bdf8;
+    font-size: 0.88rem;
+    line-height: 1.48;
+    display: none;
+  }
+  .explain-box.show { display: block; }
+  .quiz-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .action-btn {
+    padding: 11px 16px;
+    border-radius: 13px;
+    font-weight: 800;
+    font-size: 0.88rem;
+  }
+  .action-btn.hint { background: rgba(168, 85, 247, 0.25); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.45); }
+  .action-btn.next { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; }
+  .action-btn.back { background: rgba(51, 65, 85, 0.9); color: #cbd5e1; }
+
+  /* Модальное окно подтверждения покупки */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 90;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #1e293b;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    border-radius: 22px;
+    padding: 20px;
+    max-width: 380px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  }
+  .modal-card h3 { font-size: 1.15rem; margin-bottom: 8px; }
+  .modal-card p { font-size: 0.88rem; color: var(--muted); margin-bottom: 16px; line-height: 1.4; }
+  .modal-btns { display: flex; gap: 10px; }
+  .modal-btns button { flex: 1; padding: 11px; border-radius: 12px; font-weight: 800; }
+
+  /* Уведомление */
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: #0f172a;
+    color: #fff;
+    border: 1px solid #fbbf24;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    z-index: 100;
+    transition: transform 0.25s ease;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 540px) {
+    .options-grid { grid-template-columns: 1fr; }
+    .canvas-wrap { height: 320px; }
+    .canvas-wrap.room-size { height: 390px; }
+    .speech-bubble { font-size: 0.72rem; padding: 5px 9px; max-width: calc(100% - 24px); }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">🐱 КотоМатика 3D</div>
+  <div class="stats-row">
+    <div class="pill">⭐ <span id="starCount">100</span></div>
+    <div class="pill">🏆 Решено: <span id="solvedCount">0</span></div>
+    <div class="pill mood-pill" id="moodBadge">😺 Добрый котик</div>
+  </div>
+</header>
+
+<nav class="nav-tabs">
+  <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">🏠 Главная</button>
+  <button class="nav-btn" data-tab="room" onclick="switchTab('room')">🛋️ Домик котика</button>
+  <button class="nav-btn" data-tab="topics" onclick="switchTab('topics')">📚 Темы и с/р</button>
+  <button class="nav-btn" data-tab="exams" onclick="switchTab('exams')">📝 Контрольные</button>
+</nav>
+
+<main class="container">
+  <!-- ЭКРАН 1: ГЛАВНАЯ -->
+  <section id="screen-home" class="screen active">
+    <div class="canvas-wrap">
+      <div class="speech-bubble" id="homeSpeech">Мур-мяу! Я Мурзик. Выбирай раздел, порешаем задачки и заработаем звёздочки!</div>
+      <canvas id="homeCanvas" class="scene3d"></canvas>
+    </div>
+
+    <div class="hero-actions">
+      <button class="big-card blue" onclick="switchTab('topics')">
+        <h3>📚 40 тем + самостоятельные</h3>
+        <p>Математика за 1, 2, 3 и 4 классы: подробные пошаговые разборы правил и самостоятельная работа на оценку по каждой теме.</p>
+      </button>
+      <button class="big-card gold" onclick="switchTab('room')">
+        <h3>🛋️ Домик котика Мурзика</h3>
+        <p>Покорми Мурзика с 3D-анимацией еды и питья, смени окрас, примерь шапки и кепку с пропеллером (покупка в 2 клика) и укрась 3D-комнату.</p>
+      </button>
+      <button class="big-card purple" onclick="switchTab('exams')">
+        <h3>📝 Контрольные работы</h3>
+        <p>Контрольные за 1, 2, 3 и 4 четверти, общая тренировочная и годовая итоговая контрольная работа за каждый класс.</p>
+      </button>
+    </div>
+  </section>
+
+  <!-- ЭКРАН 2: ДОМИК КОТИКА -->
+  <section id="screen-room" class="screen">
+    <div class="canvas-wrap room-size">
+      <div class="speech-bubble" id="roomSpeech">Мурр! Посмотри, какая большая 3D-комната! Выбери любой предмет ниже!</div>
+      <canvas id="roomCanvas" class="scene3d"></canvas>
+      <div class="cam-hint">👆 Потяни, чтобы осмотреть комнату</div>
+      <div class="cam-controls">
+        <button class="cam-btn" title="Приблизить" onclick="adjustZoom(-0.24)">+</button>
+        <button class="cam-btn" title="Отдалить" onclick="adjustZoom(0.24)">−</button>
+        <button class="cam-btn" title="Общий план комнаты" onclick="resetRoomCam()">🐱</button>
+      </div>
+    </div>
+
+    <!-- Переключатель фонов/атмосферы комнаты -->
+    <div class="theme-strip">
+      <div class="theme-btns" id="roomThemesBar"></div>
+      <button class="place-all-btn" onclick="placeAllOwnedDecor()">✨ Поставить всё купленное</button>
+    </div>
+
+    <div class="bars-grid">
+      <div class="bar-box">
+        <div class="bar-label"><span>🍖 Сытость</span><span id="hungerText">80%</span></div>
+        <div class="bar-track"><div id="hungerBar" class="bar-fill" style="width:80%; background:#22c55e;"></div></div>
+      </div>
+      <div class="bar-box">
+        <div class="bar-label"><span>🥛 Жажда</span><span id="thirstText">75%</span></div>
+        <div class="bar-track"><div id="thirstBar" class="bar-fill" style="width:75%; background:#38bdf8;"></div></div>
+      </div>
+    </div>
+
+    <div class="subtabs">
+      <button class="subtab active" data-sub="food" onclick="switchRoomSub('food')">🐟 Еда и напитки</button>
+      <button class="subtab" data-sub="hats" onclick="switchRoomSub('hats')">🧢 Шапки и указки (2 клика)</button>
+      <button class="subtab" data-sub="outfits" onclick="switchRoomSub('outfits')">👕 Костюмы (2 клика)</button>
+      <button class="subtab" data-sub="decor" onclick="switchRoomSub('decor')">🖼️ Интерьер комнаты (2 клика)</button>
+      <button class="subtab" data-sub="fur" onclick="switchRoomSub('fur')">🎨 Окрас (бесплатно)</button>
+    </div>
+
+    <div id="roomShopArea"></div>
+  </section>
+
+  <!-- ЭКРАН 3: ТЕМЫ И САМОСТОЯТЕЛЬНЫЕ -->
+  <section id="screen-topics" class="screen">
+    <div class="grade-bar">
+      <button class="grade-btn active" data-g="1" onclick="selectGrade(1)">1 класс</button>
+      <button class="grade-btn" data-g="2" onclick="selectGrade(2)">2 класс</button>
+      <button class="grade-btn" data-g="3" onclick="selectGrade(3)">3 класс</button>
+      <button class="grade-btn" data-g="4" onclick="selectGrade(4)">4 класс</button>
+    </div>
+    <div id="topicsList" class="topics-grid"></div>
+  </section>
+
+  <!-- ЭКРАН 4: КОНТРОЛЬНЫЕ РАБОТЫ -->
+  <section id="screen-exams" class="screen">
+    <div class="grade-bar">
+      <button class="grade-btn active" data-eg="1" onclick="selectExamGrade(1)">1 класс</button>
+      <button class="grade-btn" data-eg="2" onclick="selectExamGrade(2)">2 класс</button>
+      <button class="grade-btn" data-eg="3" onclick="selectExamGrade(3)">3 класс</button>
+      <button class="grade-btn" data-eg="4" onclick="selectExamGrade(4)">4 класс</button>
+    </div>
+    <div id="examsList" class="topics-grid"></div>
+  </section>
+
+  <!-- ЭКРАН 5: ТРЕНАЖЁР ЗАДАНИЙ -->
+  <section id="screen-quiz" class="screen">
+    <div class="quiz-box">
+      <div class="quiz-head">
+        <span id="quizTitle">Тема</span>
+        <span id="quizProgress">Задание 1 / 5</span>
+      </div>
+      <div class="q-text" id="questionText">Сколько будет 2 + 2?</div>
+      <div class="options-grid" id="optionsGrid"></div>
+      <div class="explain-box" id="explainBox"></div>
+      <div class="quiz-footer">
+        <button class="action-btn back" onclick="exitQuiz()">← Назад</button>
+        <button class="action-btn hint" id="hintBtn" onclick="showHint()">💡 Подсказка Мурзика</button>
+        <button class="action-btn next" id="nextBtn" style="display:none;" onclick="nextQuestion()">Дальше →</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ ПОКУПКИ (2 КЛИКА) -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal-card">
+    <div style="font-size:2.4rem; margin-bottom:6px;" id="modalIcon">🧢</div>
+    <h3>Подтвердить покупку</h3>
+    <p id="modalText">Купить предмет за 20 ⭐?</p>
+    <div class="modal-btns">
+      <button style="background:#334155; color:#fff;" onclick="closeConfirmModal()">Отмена</button>
+      <button style="background:linear-gradient(135deg,#22c55e,#16a34a); color:#fff;" id="modalConfirmBtn">Купить</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Готово!</div>
+
+<script>
+// ==================== СОСТОЯНИЕ ИГРЫ ====================
+const state = {
+  stars: 100, // Стартовый баланс ровно 100 звёздочек
+  solved: 0,
+  hunger: 80,
+  thirst: 75,
+  fur: 'ginger',
+  roomTheme: 'cozy',
+  equippedHat: 'none',
+  equippedOutfit: 'none',
+  ownedHats: ['none'],
+  ownedOutfits: ['none'],
+  ownedDecor: ['board', 'rug'],
+  activeDecor: ['board', 'rug'],
+  previewItem: null, // { type, id }
+  roomSub: 'food',
+  grade: 1,
+  examGrade: 1,
+  actionAnim: null // { kind: 'eat'|'drink', itemId, timer, duration }
+};
+
+// 4 темы оформления просторной 3D-комнаты
+const ROOM_THEMES = {
+  cozy: {
+    name: '🏡 Уютная детская',
+    wall: '#fde68a',
+    wallEdge: '#f59e0b',
+    sideWall: '#fcd34d',
+    panel: '#b45309',
+    floor: '#d97706',
+    plank: 'rgba(120, 53, 15, 0.35)',
+    skyTop: '#38bdf8',
+    skyBot: '#bae6fd',
+    curtain: '#f43f5e',
+    curtainTrim: '#be123c'
+  },
+  attic: {
+    name: '☀️ Солнечная мансарда',
+    wall: '#e0f2fe',
+    wallEdge: '#7dd3fc',
+    sideWall: '#bae6fd',
+    panel: '#0369a1',
+    floor: '#ca8a04',
+    plank: 'rgba(113, 63, 18, 0.35)',
+    skyTop: '#0ea5e9',
+    skyBot: '#fef08a',
+    curtain: '#f97316',
+    curtainTrim: '#c2410c'
+  },
+  space: {
+    name: '🚀 Космо-обсерватория',
+    wall: '#1e1b4b',
+    wallEdge: '#312e81',
+    sideWall: '#17153b',
+    panel: '#3730a3',
+    floor: '#334155',
+    plank: 'rgba(56, 189, 248, 0.28)',
+    skyTop: '#020617',
+    skyBot: '#312e81',
+    curtain: '#6366f1',
+    curtainTrim: '#4338ca'
+  },
+  winter: {
+    name: '❄️ Зимняя сказка',
+    wall: '#f1f5f9',
+    wallEdge: '#cbd5e1',
+    sideWall: '#e2e8f0',
+    panel: '#475569',
+    floor: '#92400e',
+    plank: 'rgba(69, 26, 3, 0.35)',
+    skyTop: '#1d4ed8',
+    skyBot: '#dbeafe',
+    curtain: '#dc2626',
+    curtainTrim: '#991b1b'
+  }
+};
+
+const FUR_COLORS = {
+  ginger:  { name: 'Рыжий Мурзик', main: '#f59e0b', dark: '#b45309', light: '#fde68a', belly: '#fffbeb' },
+  gray:    { name: 'Серый Барсик', main: '#94a3b8', dark: '#475569', light: '#cbd5e1', belly: '#f8fafc' },
+  black:   { name: 'Чёрный Багир', main: '#334155', dark: '#0f172a', light: '#64748b', belly: '#94a3b8' },
+  white:   { name: 'Белый Снежок', main: '#f1f5f9', dark: '#cbd5e1', light: '#ffffff', belly: '#ffffff' },
+  siamese: { name: 'Сиамский',     main: '#e7d5b8', dark: '#5c4033', light: '#f5ebe0', belly: '#fff8f0' },
+  calico:  { name: 'Трёхцветный',  main: '#fb923c', dark: '#1e293b', light: '#f8fafc', belly: '#ffffff' }
+};
+
+const FOOD_ITEMS = [
+  { id: 'fish',     name: 'Жареная рыбка',   icon: '🐟', kind: 'eat',   cost: 8,  hunger: 28, thirst: 0,  desc: 'Хрустящая рыбка с лимоном' },
+  { id: 'salmon',   name: 'Стейк лосося',    icon: '🍣', kind: 'eat',   cost: 12, hunger: 36, thirst: 0,  desc: 'Сочный кусочек красной рыбы' },
+  { id: 'shrimp',   name: 'Королев. креветки',icon:'🍤', kind: 'eat',   cost: 10, hunger: 25, thirst: 0,  desc: 'Любимое морское лакомство' },
+  { id: 'chicken',  name: 'Куриная ножка',   icon: '🍗', kind: 'eat',   cost: 10, hunger: 32, thirst: 0,  desc: 'Румяная курочка из духовки' },
+  { id: 'sausage',  name: 'Сосиски гриль',   icon: '🌭', kind: 'eat',   cost: 7,  hunger: 22, thirst: 0,  desc: 'Ароматные молочные сосиски' },
+  { id: 'kibble',   name: 'Хрустящий корм',  icon: '🥣', kind: 'eat',   cost: 5,  hunger: 18, thirst: -4, desc: 'Витаминные подушечки' },
+  { id: 'cake',     name: 'Тортик с вишней', icon: '🍰', kind: 'eat',   cost: 14, hunger: 30, thirst: 0,  desc: 'Праздничный десерт Мурзика' },
+  { id: 'milk',     name: 'Тёплое молочко',  icon: '🥛', kind: 'drink', cost: 6,  hunger: 6,  thirst: 32, desc: 'Свежее парное молоко в миске' },
+  { id: 'cream',    name: 'Густая сметана',  icon: '🍶', kind: 'drink', cost: 9,  hunger: 14, thirst: 26, desc: 'Деревенская сметана с ложечкой' },
+  { id: 'ryazhenka',name: 'Ряженка',         icon: '🥤', kind: 'drink', cost: 7,  hunger: 8,  thirst: 28, desc: 'Нежная топлёная ряженка' },
+  { id: 'smoothie', name: 'Ягодный смузи',   icon: '🍹', kind: 'drink', cost: 11, hunger: 10, thirst: 35, desc: 'Витаминный коктейль с трубочкой' },
+  { id: 'soup',     name: 'Рыбный супчик',   icon: '🍲', kind: 'drink', cost: 12, hunger: 24, thirst: 28, desc: 'Уха с кусочками рыбы и зеленью' }
+];
+
+const HAT_ITEMS = [
+  { id: 'none',       name: 'Без шапки',           icon: '🐱', cost: 0,  desc: 'Открытые ушки Мурзика' },
+  { id: 'propeller',  name: 'Кепка-вертолётик',    icon: '🚁', cost: 20, desc: 'Разноцветная кепка с крутящимся винтом!' },
+  { id: 'pointer',    name: 'Указка-вертолётик',   icon: '🪄', cost: 24, desc: 'Учительская указка с пропеллером!' },
+  { id: 'grad',       name: 'Шапка магистра',      icon: '🎓', cost: 18, desc: 'Для отличников математики' },
+  { id: 'crown',      name: 'Золотая корона',      icon: '👑', cost: 30, desc: 'Король устного счёта' },
+  { id: 'wizard',     name: 'Шляпа звездочёта',    icon: '🧙', cost: 22, desc: 'Волшебный колпак со звёздами' },
+  { id: 'pirate',     name: 'Треуголка пирата',    icon: '🏴‍☠️', cost: 20, desc: 'Капитан математических морей' },
+  { id: 'headphones', name: 'Геймерские наушники', icon: '🎧', cost: 18, desc: 'С неоновой подсветкой' },
+  { id: 'cowboy',     name: 'Ковбойская шляпа',    icon: '🤠', cost: 16, desc: 'Шериф начальной школы' },
+  { id: 'chef',       name: 'Колпак шеф-повара',   icon: '👨‍🍳', cost: 15, desc: 'Для кулинарных опытов' },
+  { id: 'santa',      name: 'Новогодний колпак',   icon: '🎅', cost: 16, desc: 'Праздничный зимний стиль' },
+  { id: 'halo',       name: 'Сияющий нимб',        icon: '😇', cost: 26, desc: 'Когда решил всё без ошибок' }
+];
+
+const OUTFIT_ITEMS = [
+  { id: 'none',      name: 'Без одежды',        icon: '🐾', cost: 0,  desc: 'Пушистая грудка' },
+  { id: 'bowtie',    name: 'Красная бабочка',   icon: '🎀', cost: 12, desc: 'Классика настоящего джентльмена' },
+  { id: 'tie',       name: 'Школьный галстук',  icon: '👔', cost: 14, desc: 'Строгий ученический стиль' },
+  { id: 'scarf',     name: 'Уютный шарфик',     icon: '🧣', cost: 15, desc: 'Тёплый полосатый шарф' },
+  { id: 'hoodie',    name: 'Синее худи',        icon: '🧥', cost: 20, desc: 'Модная толстовка с карманом' },
+  { id: 'superhero', name: 'Плащ супергероя',   icon: '🦸', cost: 26, desc: 'Красный плащ со звездой' },
+  { id: 'vest',      name: 'Жилетка учёного',   icon: '🦺', cost: 18, desc: 'Клетчатый жилет профессора' },
+  { id: 'medal',     name: 'Золотая медаль',    icon: '🥇', cost: 22, desc: 'Награда за контрольную на 5' },
+  { id: 'space',     name: 'Скафандр кота',     icon: '🧑‍🚀', cost: 30, desc: 'Космический костюм исследователя' },
+  { id: 'glasses',   name: 'Умные очки',        icon: '🤓', cost: 12, desc: 'Очки для внимательного счёта' },
+  { id: 'bell',      name: 'Золотой бубенчик',  icon: '🔔', cost: 10, desc: 'Звонкий ошейник с колокольчиком' },
+  { id: 'kimono',    name: 'Пояс каратиста',    icon: '🥋', cost: 20, desc: 'Чёрный пояс по таблице умножения' }
+];
+
+// 12 предметов интерьера со строго разделёнными 3D-зонами (ни один объект не наезжает друг на друга!)
+// Карта координат (X — слева/справа, Z — глубина от -1.25 у задней стены до +0.42 спереди):
+// 1. board:      (0.05,  y=0.72, z=-1.26) — центр задней стены
+// 2. garland:    (0.00,  y=1.34, z=-1.24) — верх задней стены
+// 3. lamp:       (-1.32, y=0.05, z=-1.02) — задний левый угол
+// 4. bookshelf:  (1.32,  y=0.10, z=-1.02) — задний правый угол
+// 5. scratcher:  (-1.26, y=-0.16, z=-0.42) — левая зона у стены
+// 6. tv:         (1.26,  y=-0.30, z=-0.46) — правая зона у стены (компьютерный стол)
+// 7. aquarium:   (-1.14, y=-0.38, z=0.08)  — левая средняя зона
+// 8. globe:      (1.12,  y=-0.34, z=0.02)  — правая средняя зона
+// 9. pouf:       (-0.92, y=-0.46, z=0.46)  — передний левый угол
+// 10. chest:     (0.76,  y=-0.50, z=0.44)  — передняя правая зона
+// 11. plant:     (1.24,  y=-0.46, z=0.44)  — крайний передний правый угол (разнесён с сундуком по X!)
+// 12. rug:       (0.00,  y=-0.65, z=0.12)  — центральный ковёр под лапками Мурзика
+const DECOR_ITEMS = [
+  { id: 'board',      name: 'Школьная доска',     icon: '🟩', cost: 0,  yaw: 0,     desc: 'Зелёная доска с примером 2 + 2 = 4 и губкой' },
+  { id: 'rug',        name: 'Большой коврик',     icon: '🧶', cost: 0,  yaw: 0,     desc: 'Яркий круглый ковёр под лапками Мурзика' },
+  { id: 'bookshelf',  name: 'Книжный шкаф',       icon: '📚', cost: 18, yaw: -0.24, desc: '3D-стеллаж с учебниками в правом дальнем углу' },
+  { id: 'lamp',       name: 'Уютный торшер',      icon: '🛋️', cost: 16, yaw: 0.24,  desc: 'Напольный светильник с тёплым светом слева' },
+  { id: 'scratcher',  name: 'Когтеточка-башня',   icon: '🗼', cost: 22, yaw: 0.22,  desc: 'Домик-когтеточка с качающимся мячиком слева' },
+  { id: 'tv',         name: 'Компьютерный стол',  icon: '🖥️', cost: 24, yaw: -0.22, desc: 'Стол с 3D-монитором и клавиатурой справа' },
+  { id: 'aquarium',   name: 'Аквариум с рыбкой',  icon: '🐠', cost: 26, yaw: 0.20,  desc: 'Подсвеченный аквариум с золотой рыбкой слева' },
+  { id: 'globe',      name: 'Столик и 3D-глобус', icon: '🌍', cost: 18, yaw: -0.20, desc: 'Учебная тумба с вращающимся глобусом справа' },
+  { id: 'pouf',       name: 'Мягкий пуфик-лежанка',icon:'🪑', cost: 18, yaw: 0.18,  desc: 'Плюшевое кресло-пуфик в переднем левом углу' },
+  { id: 'chest',      name: 'Сундук с игрушками', icon: '🧰', cost: 20, yaw: -0.16, desc: 'Деревянный сундучок с золотым замком справа' },
+  { id: 'plant',      name: 'Комнатный цветок',   icon: '🪴', cost: 14, yaw: -0.22, desc: 'Пышный зелёный цветок в переднем правом углу' },
+  { id: 'garland',    name: 'Светящаяся гирлянда',icon: '✨', cost: 14, yaw: 0,     desc: 'Разноцветные огоньки вдоль верхнего края стены' }
+];
+
+// ==================== ПРОГРАММА МАТЕМАТИКИ: 40 ТЕМ (ПО 10 НА КЛАСС) ====================
+const TOPICS_DB = {
+  1: [
+    { id: '1_1', title: 'Счёт предметов от 1 до 10', sub: 'Числа первого десятка, больше/меньше' },
+    { id: '1_2', title: 'Сложение и вычитание в пределах 10', sub: 'Примеры вида 6 + 3 и 9 − 4' },
+    { id: '1_3', title: 'Состав числа 10', sub: 'Сколько не хватает до десятка' },
+    { id: '1_4', title: 'Сравнение чисел и выражений', sub: 'Знаки >, < и =' },
+    { id: '1_5', title: 'Числа от 11 до 20', sub: 'Десятки и единицы' },
+    { id: '1_6', title: 'Сложение с переходом через десяток', sub: 'Примеры вида 8 + 5, 9 + 6' },
+    { id: '1_7', title: 'Вычитание с переходом через десяток', sub: 'Примеры вида 14 − 6, 12 − 5' },
+    { id: '1_8', title: 'Задачи на увеличение и уменьшение', sub: 'На сколько больше или меньше' },
+    { id: '1_9', title: 'Единицы длины: сантиметр и дециметр', sub: '1 дм = 10 см' },
+    { id: '1_10', title: 'Неизвестное слагаемое', sub: 'Уравнения вида x + 4 = 9' }
+  ],
+  2: [
+    { id: '2_1', title: 'Двузначные числа до 100', sub: 'Разрядный состав: десятки и единицы' },
+    { id: '2_2', title: 'Сложение и вычитание без перехода', sub: 'Примеры вида 45 + 23, 68 − 34' },
+    { id: '2_3', title: 'Сложение двузначных с переходом', sub: 'Примеры вида 37 + 26' },
+    { id: '2_4', title: 'Вычитание двузначных с переходом', sub: 'Примеры вида 62 − 28' },
+    { id: '2_5', title: 'Порядок действий и скобки', sub: 'Выражения вида 40 − (12 + 8)' },
+    { id: '2_6', title: 'Периметр прямоугольника и квадрата', sub: 'Сумма длин всех сторон' },
+    { id: '2_7', title: 'Умножение как сложение одинаковых', sub: 'Смысл действия умножения' },
+    { id: '2_8', title: 'Таблица умножения на 2 и 3', sub: 'Первые шаги в таблице умножения' },
+    { id: '2_9', title: 'Деление на 2 и 3', sub: 'Обратное действие к умножению' },
+    { id: '2_10', title: 'Единицы времени и длины', sub: 'Часы, минуты, метры и дециметры' }
+  ],
+  3: [
+    { id: '3_1', title: 'Полная таблица умножения и деления', sub: 'Умножение и деление на 4–9' },
+    { id: '3_2', title: 'Порядок действий в сложных выражениях', sub: 'Сначала скобки, потом × и ÷' },
+    { id: '3_3', title: 'Внетабличное умножение и деление', sub: 'Примеры вида 24 × 3 и 84 ÷ 4' },
+    { id: '3_4', title: 'Деление с остатком', sub: 'Нахождение неполного частного и остатка' },
+    { id: '3_5', title: 'Трёхзначные числа до 1000', sub: 'Сотни, десятки, единицы' },
+    { id: '3_6', title: 'Сложение и вычитание трёхзначных', sub: 'Вычисления в пределах 1000' },
+    { id: '3_7', title: 'Площадь прямоугольника и квадрата', sub: 'Формула S = a × b' },
+    { id: '3_8', title: 'Доли и дроби: половина, треть, четверть', sub: 'Нахождение доли от числа' },
+    { id: '3_9', title: 'Уравнения на умножение и деление', sub: 'Вида x × 6 = 48 и 72 ÷ x = 8' },
+    { id: '3_10', title: 'Единицы массы: грамм и килограмм', sub: '1 кг = 1000 г' }
+  ],
+  4: [
+    { id: '4_1', title: 'Многозначные числа (миллионы)', sub: 'Классы и разряды больших чисел' },
+    { id: '4_2', title: 'Умножение на двузначное число', sub: 'Приёмы письменного и устного счёта' },
+    { id: '4_3', title: 'Деление на двузначное число', sub: 'Подбор цифры частного' },
+    { id: '4_4', title: 'Задачи на движение: скорость, время, путь', sub: 'Формула S = v × t' },
+    { id: '4_5', title: 'Встречное движение и удаление', sub: 'Скорость сближения и удаления' },
+    { id: '4_6', title: 'Дроби: сравнение и нахождение части', sub: 'Нахождение 3/5 от числа' },
+    { id: '4_7', title: 'Нахождение числа по его дроби', sub: 'Если 2/7 равны 14, чему равно целое' },
+    { id: '4_8', title: 'Единицы площади: см², дм², м², га', sub: 'Перевод квадратных единиц' },
+    { id: '4_9', title: 'Единицы массы и времени: тонна, центнер', sub: '1 т = 10 ц = 1000 кг' },
+    { id: '4_10', title: 'Сложные уравнения в два действия', sub: 'Вида (x + 15) × 3 = 90' }
+  ]
+};
+
+const EXAMS_DB = [
+  { id: 'q1', title: 'Контрольная за 1 четверть', sub: 'Проверка тем начала учебного года (8 заданий)', count: 8 },
+  { id: 'q2', title: 'Контрольная за 2 четверть', sub: 'Итоги первого полугодия (8 заданий)', count: 8 },
+  { id: 'q3', title: 'Контрольная за 3 четверть', sub: 'Самая насыщенная четверть (8 заданий)', count: 8 },
+  { id: 'q4', title: 'Контрольная за 4 четверть', sub: 'Повторение перед финалом года (8 заданий)', count: 8 },
+  { id: 'gen', title: 'Общая тренировочная контрольная', sub: 'Смешанные задачи по всем темам класса (10 заданий)', count: 10 },
+  { id: 'year', title: 'Годовая итоговая контрольная работа', sub: 'Главный экзамен года на диплом Мурзика (12 заданий)', count: 12 }
+];
+
+// ==================== ГЕНЕРАТОР ЗАДАЧ С ПОШАГОВЫМ РАЗБОРОМ ====================
+function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+function makeOptions(ans) {
+  const set = new Set([ans]);
+  while (set.size < 4) {
+    const delta = rand(-12, 12);
+    const cand = ans + (delta === 0 ? 3 : delta);
+    if (cand >= 0 && cand !== ans) set.add(cand);
+  }
+  return Array.from(set).sort(() => Math.random() - 0.5);
+}
+
+function generateQuestion(topicId) {
+  const [gStr, tStr] = topicId.split('_');
+  const g = Number(gStr), t = Number(tStr);
+
+  if (g === 1) {
+    if (t === 1) {
+      const a = rand(2, 9);
+      return {
+        q: `На полке стояло ${a} книг. Какое число идёт сразу после числа ${a}?`,
+        ans: a + 1, opts: makeOptions(a + 1),
+        hint: `Прибавь 1 к числу ${a}, чтобы получить следующее число при счёте.`,
+        explain: `Шаг 1: В числовом ряду каждое следующее число на 1 больше предыдущего.\nШаг 2: ${a} + 1 = ${a + 1}.`
+      };
+    }
+    if (t === 2) {
+      const a = rand(3, 6), b = rand(2, 4);
+      return {
+        q: `Вычисли: ${a} + ${b} = ?`,
+        ans: a + b, opts: makeOptions(a + b),
+        hint: `Присчитай к числу ${a} по единичке ${b} раза.`,
+        explain: `Шаг 1: Берём первое слагаемое ${a}.\nШаг 2: Прибавляем ${b}: ${a} + ${b} = ${a + b}.`
+      };
+    }
+    if (t === 3) {
+      const a = rand(1, 9);
+      return {
+        q: `Сколько нужно прибавить к числу ${a}, чтобы получилось 10?`,
+        ans: 10 - a, opts: makeOptions(10 - a),
+        hint: `Вспомни состав числа 10: 10 — это ${a} и ещё сколько?`,
+        explain: `Шаг 1: Чтобы найти неизвестное слагаемое, из суммы 10 вычитаем известное слагаемое ${a}.\nШаг 2: 10 − ${a} = ${10 - a}.`
+      };
+    }
+    if (t === 4) {
+      const a = rand(4, 9), b = rand(1, 3);
+      return {
+        q: `На сколько число ${a} больше, чем число ${b}?`,
+        ans: a - b, opts: makeOptions(a - b),
+        hint: `Чтобы узнать, на сколько одно число больше другого, нужно из большего вычесть меньшее.`,
+        explain: `Шаг 1: Сравниваем числа ${a} и ${b}.\nШаг 2: Вычитаем из большего меньшее: ${a} − ${b} = ${a - b}.`
+      };
+    }
+    if (t === 5) {
+      const u = rand(1, 9);
+      return {
+        q: `Запиши число, в котором 1 десяток и ${u} единиц.`,
+        ans: 10 + u, opts: makeOptions(10 + u),
+        hint: `1 десяток — это число 10. Прибавь к нему ${u}.`,
+        explain: `Шаг 1: 1 десяток = 10.\nШаг 2: 10 + ${u} = ${10 + u}.`
+      };
+    }
+    if (t === 6) {
+      const a = rand(7, 9), b = rand(4, 7);
+      const toTen = 10 - a, rem = b - toTen;
+      return {
+        q: `Сложи с переходом через десяток: ${a} + ${b} = ?`,
+        ans: a + b, opts: makeOptions(a + b),
+        hint: `Сначала дополни ${a} до 10 (нужно ${toTen}), а потом прибавь остаток ${rem}.`,
+        explain: `Шаг 1: Разложим второе слагаемое ${b} на удобные части: ${toTen} и ${rem}.\nШаг 2: Дополняем до 10: ${a} + ${toTen} = 10.\nШаг 3: Прибавляем остаток: 10 + ${rem} = ${a + b}.`
+      };
+    }
+    if (t === 7) {
+      const a = rand(12, 16), b = rand(5, 8);
+      const units = a - 10, rem = b - units;
+      return {
+        q: `Вычти с переходом через десяток: ${a} − ${b} = ?`,
+        ans: a - b, opts: makeOptions(a - b),
+        hint: `Сначала вычти ${units}, чтобы получить 10, а потом вычти оставшиеся ${rem}.`,
+        explain: `Шаг 1: Разложим вычитаемое ${b} на ${units} и ${rem}.\nШаг 2: Вычитаем до 10: ${a} − ${units} = 10.\nШаг 3: Вычитаем остаток: 10 − ${rem} = ${a - b}.`
+      };
+    }
+    if (t === 8) {
+      const a = rand(5, 11), b = rand(3, 6);
+      return {
+        q: `У Мурзика ${a} рыбок, а у Барсика на ${b} рыбок больше. Сколько рыбок у Барсика?`,
+        ans: a + b, opts: makeOptions(a + b),
+        hint: `Слова «на ${b} больше» означают действие сложения (+).`,
+        explain: `Шаг 1: У Мурзика ${a} рыбок.\nШаг 2: Раз у Барсика на ${b} больше, прибавляем: ${a} + ${b} = ${a + b} рыбок.`
+      };
+    }
+    if (t === 9) {
+      const d = rand(1, 2), c = rand(2, 8);
+      return {
+        q: `Переведи в сантиметры: ${d} дм ${c} см = ? см`,
+        ans: d * 10 + c, opts: makeOptions(d * 10 + c),
+        hint: `Помни правило: в 1 дециметре ровно 10 сантиметров (1 дм = 10 см).`,
+        explain: `Шаг 1: ${d} дм = ${d * 10} см.\nШаг 2: Прибавляем оставшиеся сантиметры: ${d * 10} + ${c} = ${d * 10 + c} см.`
+      };
+    }
+    const x = rand(3, 9), b = rand(2, 8);
+    return {
+      q: `Реши уравнение: x + ${b} = ${x + b}. Чему равен x?`,
+      ans: x, opts: makeOptions(x),
+      hint: `Чтобы найти неизвестное слагаемое, нужно из суммы (${x + b}) вычесть известное слагаемое (${b}).`,
+      explain: `Шаг 1: Неизвестно первое слагаемое x.\nШаг 2: x = ${x + b} − ${b} = ${x}.`
+    };
+  }
+
+  if (g === 2) {
+    if (t === 1) {
+      const d = rand(3, 9), u = rand(1, 9);
+      return {
+        q: `Сколько всего единиц в числе, где ${d} дес. и ${u} ед.?`,
+        ans: d * 10 + u, opts: makeOptions(d * 10 + u),
+        hint: `${d} десятков — это число ${d * 10}.`,
+        explain: `Шаг 1: ${d} десятков = ${d * 10}.\nШаг 2: ${d * 10} + ${u} = ${d * 10 + u}.`
+      };
+    }
+    if (t === 2) {
+      const a = rand(21, 54), b = rand(12, 34);
+      return {
+        q: `Вычисли: ${a} + ${b} = ?`,
+        ans: a + b, opts: makeOptions(a + b),
+        hint: `Сложи отдельно десятки с десятками, а единицы с единицами.`,
+        explain: `Шаг 1: Складываем десятки: ${Math.floor(a/10)*10} + ${Math.floor(b/10)*10} = ${(Math.floor(a/10)+Math.floor(b/10))*10}.\nШаг 2: Складываем единицы: ${a%10} + ${b%10} = ${(a%10)+(b%10)}.\nШаг 3: Итого ${a + b}.`
+      };
+    }
+    if (t === 3) {
+      const a = rand(26, 58), b = rand(15, 29);
+      return {
+        q: `Вычисли с переходом через разряд: ${a} + ${b} = ?`,
+        ans: a + b, opts: makeOptions(a + b),
+        hint: `Сложи сначала ${a} и ${Math.floor(b/10)*10}, а затем прибавь ${b%10}.`,
+        explain: `Шаг 1: Прибавляем десятки: ${a} + ${Math.floor(b/10)*10} = ${a + Math.floor(b/10)*10}.\nШаг 2: Прибавляем единицы: ${a + Math.floor(b/10)*10} + ${b%10} = ${a + b}.`
+      };
+    }
+    if (t === 4) {
+      const a = rand(51, 84), b = rand(16, 38);
+      return {
+        q: `Вычисли: ${a} − ${b} = ?`,
+        ans: a - b, opts: makeOptions(a - b),
+        hint: `Вычти из ${a} сначала десятки (${Math.floor(b/10)*10}), а потом единицы (${b%10}).`,
+        explain: `Шаг 1: ${a} − ${Math.floor(b/10)*10} = ${a - Math.floor(b/10)*10}.\nШаг 2: ${a - Math.floor(b/10)*10} − ${b%10} = ${a - b}.`
+      };
+    }
+    if (t === 5) {
+      const a = rand(40, 70), b = rand(10, 20), c = rand(5, 14);
+      return {
+        q: `Найди значение выражения: ${a} − (${b} + ${c}) = ?`,
+        ans: a - (b + c), opts: makeOptions(a - (b + c)),
+        hint: `Первым действием всегда выполняется то, что записано в скобках!`,
+        explain: `Шаг 1: Считаем сумму в скобках: ${b} + ${c} = ${b + c}.\nШаг 2: Выполняем вычитание: ${a} − ${b + c} = ${a - (b + c)}.`
+      };
+    }
+    if (t === 6) {
+      const a = rand(4, 9), b = rand(2, 6);
+      return {
+        q: `Найди периметр прямоугольника со сторонами ${a} см и ${b} см.`,
+        ans: (a + b) * 2, opts: makeOptions((a + b) * 2),
+        hint: `Периметр — это сумма длин всех 4 сторон прямоугольника: (a + b) × 2.`,
+        explain: `Шаг 1: Складываем длину и ширину: ${a} + ${b} = ${a + b} см.\nШаг 2: Умножаем на 2 (так как стороны попарно равны): ${a + b} × 2 = ${(a + b) * 2} см.`
+      };
+    }
+    if (t === 7) {
+      const a = rand(4, 8), n = rand(3, 5);
+      return {
+        q: `Замени сложение умножением и вычисли: ${Array(n).fill(a).join(' + ')} = ?`,
+        ans: a * n, opts: makeOptions(a * n),
+        hint: `Число ${a} повторяется слагаемым ${n} раз, значит это ${a} × ${n}.`,
+        explain: `Шаг 1: Слагаемое ${a} взяли ${n} раза.\nШаг 2: ${a} × ${n} = ${a * n}.`
+      };
+    }
+    if (t === 8) {
+      const a = rand(2, 3), b = rand(4, 9);
+      return {
+        q: `Таблица умножения: ${a} × ${b} = ?`,
+        ans: a * b, opts: makeOptions(a * b),
+        hint: `Вспомни таблицу умножения на ${a} или сложи ${b} ровно ${a} раза.`,
+        explain: `Шаг 1: По таблице умножения ${a} × ${b} = ${a * b}.`
+      };
+    }
+    if (t === 9) {
+      const a = rand(2, 3), b = rand(3, 9);
+      return {
+        q: `Вычисли деление: ${a * b} ÷ ${a} = ?`,
+        ans: b, opts: makeOptions(b),
+        hint: `Подумай, на какое число нужно умножить ${a}, чтобы получить ${a * b}.`,
+        explain: `Шаг 1: Так как ${a} × ${b} = ${a * b}, то ${a * b} ÷ ${a} = ${b}.`
+      };
+    }
+    const h = 1, m = rand(10, 45);
+    return {
+      q: `Сколько минут в ${h} часе и ${m} минутах?`,
+      ans: 60 + m, opts: makeOptions(60 + m),
+      hint: `В 1 часе ровно 60 минут.`,
+      explain: `Шаг 1: 1 час = 60 минут.\nШаг 2: 60 + ${m} = ${60 + m} минут.`
+    };
+  }
+
+  if (g === 3) {
+    if (t === 1) {
+      const a = rand(6, 9), b = rand(6, 9);
+      return {
+        q: `Умножение из таблицы: ${a} × ${b} = ?`,
+        ans: a * b, opts: makeOptions(a * b),
+        hint: `Вспомни таблицу умножения на ${a}.`,
+        explain: `Шаг 1: ${a} × ${b} = ${a * b}.`
+      };
+    }
+    if (t === 2) {
+      const a = rand(20, 45), b = rand(4, 7), c = rand(3, 6);
+      return {
+        q: `Вычисли по порядку действий: ${a} + ${b} × ${c} = ?`,
+        ans: a + b * c, opts: makeOptions(a + b * c),
+        hint: `Умножение всегда выполняется раньше сложения!`,
+        explain: `Шаг 1: Сначала выполняем умножение: ${b} × ${c} = ${b * c}.\nШаг 2: Затем складываем: ${a} + ${b * c} = ${a + b * c}.`
+      };
+    }
+    if (t === 3) {
+      const d = rand(1, 3), u = rand(2, 6), m = rand(3, 4);
+      const num = d * 10 + u;
+      return {
+        q: `Внетабличное умножение: ${num} × ${m} = ?`,
+        ans: num * m, opts: makeOptions(num * m),
+        hint: `Разложи ${num} на ${d * 10} и ${u}, умножь каждую часть на ${m} и сложи.`,
+        explain: `Шаг 1: ${d * 10} × ${m} = ${d * 10 * m}.\nШаг 2: ${u} × ${m} = ${u * m}.\nШаг 3: ${d * 10 * m} + ${u * m} = ${num * m}.`
+      };
+    }
+    if (t === 4) {
+      const div = rand(4, 8), q = rand(3, 6), r = rand(1, div - 1);
+      const total = div * q + r;
+      return {
+        q: `Найди остаток при делении: ${total} ÷ ${div} = ${q} (ост. ?)`,
+        ans: r, opts: makeOptions(r),
+        hint: `Умножь частное ${q} на делитель ${div} и вычти из ${total}. Остаток всегда меньше делителя!`,
+        explain: `Шаг 1: Ближайшее число, которое делится на ${div}: ${div} × ${q} = ${div * q}.\nШаг 2: Находим остаток: ${total} − ${div * q} = ${r}.`
+      };
+    }
+    if (t === 5) {
+      const h = rand(2, 8), d = rand(1, 9), u = rand(1, 9);
+      return {
+        q: `Запиши число: ${h} сот. ${d} дес. ${u} ед.`,
+        ans: h * 100 + d * 10 + u, opts: makeOptions(h * 100 + d * 10 + u),
+        hint: `${h} сотен = ${h * 100}, ${d} десятков = ${d * 10}.`,
+        explain: `Шаг 1: ${h} × 100 + ${d} × 10 + ${u} = ${h * 100 + d * 10 + u}.`
+      };
+    }
+    if (t === 6) {
+      const a = rand(240, 560), b = rand(130, 320);
+      return {
+        q: `Вычисли: ${a} + ${b} = ?`,
+        ans: a + b, opts: makeOptions(a + b),
+        hint: `Сложи сначала сотни, затем десятки и единицы.`,
+        explain: `Шаг 1: ${a} + ${b} = ${a + b}.`
+      };
+    }
+    if (t === 7) {
+      const a = rand(5, 11), b = rand(3, 7);
+      return {
+        q: `Длина прямоугольника ${a} см, ширина ${b} см. Чему равна его площадь (см²)?`,
+        ans: a * b, opts: makeOptions(a * b),
+        hint: `Чтобы найти площадь, умножь длину на ширину: S = a × b.`,
+        explain: `Шаг 1: Применяем формулу площади S = a × b.\nШаг 2: ${a} × ${b} = ${a * b} см².`
+      };
+    }
+    if (t === 8) {
+      const part = rand(4, 9), base = rand(4, 12);
+      return {
+        q: `Найди 1/${part} долю от числа ${part * base}.`,
+        ans: base, opts: makeOptions(base),
+        hint: `Чтобы найти 1/${part} долю от числа, раздели это число на ${part}.`,
+        explain: `Шаг 1: Делим целое число на количество долей: ${part * base} ÷ ${part} = ${base}.`
+      };
+    }
+    if (t === 9) {
+      const x = rand(5, 12), k = rand(4, 8);
+      return {
+        q: `Реши уравнение: x × ${k} = ${x * k}. Чему равен x?`,
+        ans: x, opts: makeOptions(x),
+        hint: `Чтобы найти неизвестный множитель, раздели произведение на известный множитель.`,
+        explain: `Шаг 1: x = ${x * k} ÷ ${k} = ${x}.`
+      };
+    }
+    const kg = rand(2, 5), gr = rand(150, 750);
+    return {
+      q: `Переведи в граммы: ${kg} кг ${gr} г = ? г`,
+      ans: kg * 1000 + gr, opts: makeOptions(kg * 1000 + gr),
+      hint: `В 1 килограмме ровно 1000 граммов.`,
+      explain: `Шаг 1: ${kg} кг = ${kg * 1000} г.\nШаг 2: ${kg * 1000} + ${gr} = ${kg * 1000 + gr} г.`
+    };
+  }
+
+  // 4 класс
+  if (t === 1) {
+    const th = rand(12, 48), rem = rand(120, 850);
+    return {
+      q: `Запиши число: ${th} тысяч и ${rem} единиц.`,
+      ans: th * 1000 + rem, opts: makeOptions(th * 1000 + rem),
+      hint: `1 тысяча = 1000, значит ${th} тысяч = ${th * 1000}.`,
+      explain: `Шаг 1: ${th} × 1000 = ${th * 1000}.\nШаг 2: ${th * 1000} + ${rem} = ${th * 1000 + rem}.`
+    };
+  }
+  if (t === 2) {
+    const a = rand(24, 65), b = rand(12, 18);
+    return {
+      q: `Умножь на двузначное число: ${a} × ${b} = ?`,
+      ans: a * b, opts: makeOptions(a * b),
+      hint: `Умножь ${a} сначала на 10, а потом на ${b - 10} и сложи результаты.`,
+      explain: `Шаг 1: ${a} × 10 = ${a * 10}.\nШаг 2: ${a} × ${b - 10} = ${a * (b - 10)}.\nШаг 3: ${a * 10} + ${a * (b - 10)} = ${a * b}.`
+    };
+  }
+  if (t === 3) {
+    const q = rand(12, 26), d = rand(14, 24);
+    return {
+      q: `Вычисли деление: ${q * d} ÷ ${d} = ?`,
+      ans: q, opts: makeOptions(q),
+      hint: `Подбери частное, при умножении которого на ${d} получится ${q * d}.`,
+      explain: `Шаг 1: Проверяем умножением: ${d} × ${q} = ${q * d}.\nШаг 2: Значит ${q * d} ÷ ${d} = ${q}.`
+    };
+  }
+  if (t === 4) {
+    const v = rand(45, 80), time = rand(3, 6);
+    return {
+      q: `Автомобиль ехал ${time} ч со скоростью ${v} км/ч. Какой путь (км) он проехал?`,
+      ans: v * time, opts: makeOptions(v * time),
+      hint: `Чтобы найти расстояние, умножь скорость на время: S = v × t.`,
+      explain: `Шаг 1: Используем формулу пути S = v × t.\nШаг 2: ${v} × ${time} = ${v * time} км.`
+    };
+  }
+  if (t === 5) {
+    const v1 = rand(40, 60), v2 = rand(50, 75), time = rand(2, 4);
+    return {
+      q: `Два поезда выехали навстречу друг другу со скоростями ${v1} км/ч и ${v2} км/ч и встретились через ${time} ч. Какое расстояние (км) было между городами?`,
+      ans: (v1 + v2) * time, opts: makeOptions((v1 + v2) * time),
+      hint: `Сначала найди общую скорость сближения (v₁ + v₂), а затем умножь её на время.`,
+      explain: `Шаг 1: Скорость сближения: ${v1} + ${v2} = ${v1 + v2} км/ч.\nШаг 2: Расстояние: ${v1 + v2} × ${time} = ${(v1 + v2) * time} км.`
+    };
+  }
+  if (t === 6) {
+    const den = rand(5, 9), num = rand(2, den - 1), unit = rand(4, 10);
+    const whole = den * unit;
+    return {
+      q: `Найди ${num}/${den} от числа ${whole}.`,
+      ans: num * unit, opts: makeOptions(num * unit),
+      hint: `Сначала раздели ${whole} на знаменатель ${den} (найдёшь 1 часть), а потом умножь на числитель ${num}.`,
+      explain: `Шаг 1: Находим 1/${den} часть: ${whole} ÷ ${den} = ${unit}.\nШаг 2: Находим ${num}/${den}: ${unit} × ${num} = ${num * unit}.`
+    };
+  }
+  if (t === 7) {
+    const den = rand(5, 8), num = rand(2, 4), unit = rand(5, 11);
+    const partVal = num * unit;
+    return {
+      q: `Известно, что ${num}/${den} числа равны ${partVal}. Чему равно всё число?`,
+      ans: den * unit, opts: makeOptions(den * unit),
+      hint: `Раздели ${partVal} на числитель ${num}, чтобы узнать 1 долю, а потом умножь на знаменатель ${den}.`,
+      explain: `Шаг 1: Находим 1/${den} долю: ${partVal} ÷ ${num} = ${unit}.\nШаг 2: Находим целое число: ${unit} × ${den} = ${den * unit}.`
+    };
+  }
+  if (t === 8) {
+    const dm2 = rand(3, 9);
+    return {
+      q: `Переведи в квадратные сантиметры: ${dm2} дм² = ? см²`,
+      ans: dm2 * 100, opts: makeOptions(dm2 * 100),
+      hint: `Так как 1 дм = 10 см, то 1 дм² = 10 × 10 = 100 см².`,
+      explain: `Шаг 1: 1 дм² = 100 см².\nШаг 2: ${dm2} × 100 = ${dm2 * 100} см².`
+    };
+  }
+  if (t === 9) {
+    const tons = rand(2, 6), cent = rand(3, 8);
+    return {
+      q: `Переведи в центнеры: ${tons} т ${cent} ц = ? ц`,
+      ans: tons * 10 + cent, opts: makeOptions(tons * 10 + cent),
+      hint: `В 1 тонне ровно 10 центнеров (1 т = 10 ц).`,
+      explain: `Шаг 1: ${tons} т = ${tons * 10} ц.\nШаг 2: ${tons * 10} + ${cent} = ${tons * 10 + cent} ц.`
+    };
+  }
+  const x = rand(8, 22), b = rand(5, 15), k = rand(3, 5);
+  return {
+    q: `Реши сложное уравнение: (x + ${b}) × ${k} = ${(x + b) * k}. Чему равен x?`,
+    ans: x, opts: makeOptions(x),
+    hint: `Сначала найди, чему равна скобка (x + ${b}), разделив ${(x + b) * k} на ${k}.`,
+    explain: `Шаг 1: x + ${b} = ${(x + b) * k} ÷ ${k} = ${x + b}.\nШаг 2: x = ${x + b} − ${b} = ${x}.`
+  };
+}
+
+// ==================== ДВИЖОК ЗАДАНИЙ ====================
+let quizSession = null;
+
+function startTopicMode(topicId, mode) {
+  const grade = Number(topicId.split('_')[0]);
+  const topicObj = TOPICS_DB[grade].find(t => t.id === topicId);
+  const count = mode === 'work' ? 5 : 4;
+  const questions = Array.from({ length: count }, () => generateQuestion(topicId));
+  quizSession = {
+    title: `${mode === 'work' ? '📝 Самостоятельная:' : '📖 Тренировка:'} ${topicObj.title}`,
+    mode,
+    questions,
+    idx: 0,
+    correctCount: 0,
+    answered: false
+  };
+  openQuizScreen();
+}
+
+function startExam(grade, examObj) {
+  const topics = TOPICS_DB[grade];
+  const questions = Array.from({ length: examObj.count }, (_, i) => {
+    const t = topics[i % topics.length];
+    return generateQuestion(t.id);
+  });
+  quizSession = {
+    title: `🎓 ${grade} класс — ${examObj.title}`,
+    mode: 'exam',
+    questions,
+    idx: 0,
+    correctCount: 0,
+    answered: false
+  };
+  openQuizScreen();
+}
+
+function openQuizScreen() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-quiz').classList.add('active');
+  renderCurrentQuestion();
+}
+
+function renderCurrentQuestion() {
+  const s = quizSession;
+  const item = s.questions[s.idx];
+  s.answered = false;
+  document.getElementById('quizTitle').textContent = s.title;
+  document.getElementById('quizProgress').textContent = `Задание ${s.idx + 1} из ${s.questions.length}`;
+  document.getElementById('questionText').textContent = item.q;
+  const exBox = document.getElementById('explainBox');
+  exBox.classList.remove('show');
+  exBox.innerHTML = '';
+  document.getElementById('nextBtn').style.display = 'none';
+  document.getElementById('hintBtn').style.display = 'inline-block';
+
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  item.opts.forEach(val => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = val;
+    btn.onclick = () => handleAnswer(btn, val);
+    grid.appendChild(btn);
+  });
+}
+
+function handleAnswer(btn, val) {
+  if (quizSession.answered) return;
+  quizSession.answered = true;
+  const item = quizSession.questions[quizSession.idx];
+  const isRight = val === item.ans;
+
+  document.querySelectorAll('.opt-btn').forEach(b => {
+    if (Number(b.textContent) === item.ans) b.classList.add('correct');
+    else if (b === btn && !isRight) b.classList.add('wrong');
+  });
+
+  const exBox = document.getElementById('explainBox');
+  if (isRight) {
+    quizSession.correctCount++;
+    state.solved++;
+    const reward = quizSession.mode === 'exam' ? 6 : 4;
+    state.stars += reward;
+    exBox.style.borderLeftColor = '#22c55e';
+    exBox.innerHTML = `<strong>✅ Верно! +${reward} ⭐</strong><br><br>${item.explain.replace(/\n/g, '<br>')}`;
+  } else {
+    exBox.style.borderLeftColor = '#ef4444';
+    exBox.innerHTML = `<strong>❌ Почти! Правильный ответ: ${item.ans}</strong><br><br>${item.explain.replace(/\n/g, '<br>')}`;
+  }
+  exBox.classList.add('show');
+  document.getElementById('nextBtn').style.display = 'inline-block';
+  updateTopStats();
+}
+
+function showHint() {
+  const item = quizSession.questions[quizSession.idx];
+  const exBox = document.getElementById('explainBox');
+  exBox.style.borderLeftColor = '#a855f7';
+  exBox.innerHTML = `<strong>💡 Подсказка Мурзика:</strong><br>${item.hint}`;
+  exBox.classList.add('show');
+}
+
+function nextQuestion() {
+  quizSession.idx++;
+  if (quizSession.idx < quizSession.questions.length) {
+    renderCurrentQuestion();
+    return;
+  }
+  const total = quizSession.questions.length;
+  const ok = quizSession.correctCount;
+  const pct = Math.round((ok / total) * 100);
+  let mark = 2;
+  if (pct >= 90) mark = 5;
+  else if (pct >= 72) mark = 4;
+  else if (pct >= 50) mark = 3;
+
+  const bonus = mark === 5 ? 15 : mark === 4 ? 8 : 3;
+  state.stars += bonus;
+  updateTopStats();
+
+  document.getElementById('questionText').innerHTML =
+    `🎉 Работа завершена!<br>Правильно: <strong>${ok} из ${total}</strong> (${pct}%)<br>` +
+    (quizSession.mode !== 'train' ? `Оценка Мурзика: <strong>«${mark}»</strong> • Бонус: <strong>+${bonus} ⭐</strong>` : `Бонус за тренировку: <strong>+${bonus} ⭐</strong>`);
+  document.getElementById('optionsGrid').innerHTML = '';
+  document.getElementById('explainBox').classList.remove('show');
+  document.getElementById('hintBtn').style.display = 'none';
+  document.getElementById('nextBtn').style.display = 'none';
+}
+
+function exitQuiz() {
+  switchTab(quizSession && quizSession.mode === 'exam' ? 'exams' : 'topics');
+}
+
+// ==================== НАВИГАЦИЯ И МАГАЗИН ДОМИКА ====================
+function switchTab(tab) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + tab).classList.add('active');
+  if (tab === 'room') {
+    resetRoomCam();
+    renderRoomThemes();
+    renderRoomShop();
+  }
+  if (tab === 'topics') renderTopics();
+  if (tab === 'exams') renderExams();
+}
+
+function renderRoomThemes() {
+  const bar = document.getElementById('roomThemesBar');
+  bar.innerHTML = Object.entries(ROOM_THEMES).map(([key, th]) => `
+    <button class="theme-btn ${state.roomTheme === key ? 'active' : ''}" onclick="setRoomTheme('${key}')">${th.name}</button>
+  `).join('');
+}
+
+function setRoomTheme(key) {
+  state.roomTheme = key;
+  renderRoomThemes();
+  document.getElementById('roomSpeech').textContent = `Включил тему «${ROOM_THEMES[key].name}»!`;
+}
+
+function placeAllOwnedDecor() {
+  state.previewItem = null;
+  state.activeDecor = [...state.ownedDecor];
+  resetRoomCam();
+  renderRoomShop();
+  document.getElementById('roomSpeech').textContent = 'Расставил все купленные вещи по своим местам!';
+  showToast('Все купленные предметы установлены!');
+}
+
+function selectGrade(g) {
+  state.grade = g;
+  document.querySelectorAll('[data-g]').forEach(b => b.classList.toggle('active', Number(b.dataset.g) === g));
+  renderTopics();
+}
+
+function renderTopics() {
+  const list = document.getElementById('topicsList');
+  list.innerHTML = '';
+  TOPICS_DB[state.grade].forEach((t, idx) => {
+    const card = document.createElement('div');
+    card.className = 'topic-card';
+    card.innerHTML = `
+      <div>
+        <div class="topic-title">${idx + 1}. ${t.title}</div>
+        <div class="topic-sub">${t.sub}</div>
+      </div>
+      <div class="topic-btns">
+        <button class="t-btn train" onclick="startTopicMode('${t.id}', 'train')">📖 Тренировка</button>
+        <button class="t-btn work" onclick="startTopicMode('${t.id}', 'work')">📝 Сам. работа</button>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function selectExamGrade(g) {
+  state.examGrade = g;
+  document.querySelectorAll('[data-eg]').forEach(b => b.classList.toggle('active', Number(b.dataset.eg) === g));
+  renderExams();
+}
+
+function renderExams() {
+  const list = document.getElementById('examsList');
+  list.innerHTML = '';
+  EXAMS_DB.forEach(ex => {
+    const card = document.createElement('div');
+    card.className = 'topic-card';
+    card.innerHTML = `
+      <div>
+        <div class="topic-title">${ex.title}</div>
+        <div class="topic-sub">${ex.sub}</div>
+      </div>
+      <button class="t-btn work" onclick='startExam(${state.examGrade}, ${JSON.stringify(ex)})'>🚀 Начать контрольную</button>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function switchRoomSub(sub) {
+  state.roomSub = sub;
+  state.previewItem = null;
+  document.querySelectorAll('.subtab').forEach(b => b.classList.toggle('active', b.dataset.sub === sub));
+  renderRoomShop();
+}
+
+function renderRoomShop() {
+  const area = document.getElementById('roomShopArea');
+  if (state.roomSub === 'food') {
+    area.innerHTML = `<div class="shop-grid">${FOOD_ITEMS.map(f => `
+      <div class="item-card" onclick="feedCat('${f.id}')">
+        <div class="item-icon">${f.icon}</div>
+        <div class="item-name">${f.name}</div>
+        <div class="item-desc">${f.desc}</div>
+        <button class="item-btn buy">${f.kind === 'eat' ? 'Покормить' : 'Напоить'} • ${f.cost} ⭐</button>
+      </div>
+    `).join('')}</div>`;
+    return;
+  }
+
+  if (state.roomSub === 'fur') {
+    area.innerHTML = `<div class="fur-row">${Object.entries(FUR_COLORS).map(([key, val]) => `
+      <button class="fur-btn" style="${state.fur === key ? 'border-color:#22c55e; background:rgba(34,197,94,0.2);' : ''}" onclick="setFur('${key}')">
+        <span class="fur-dot" style="background:${val.main};"></span> ${val.name} ${state.fur === key ? '✓' : ''}
+      </button>
+    `).join('')}</div>`;
+    return;
+  }
+
+  let items = [], owned = [], equipped = '';
+  if (state.roomSub === 'hats') { items = HAT_ITEMS; owned = state.ownedHats; equipped = state.equippedHat; }
+  if (state.roomSub === 'outfits') { items = OUTFIT_ITEMS; owned = state.ownedOutfits; equipped = state.equippedOutfit; }
+  if (state.roomSub === 'decor') { items = DECOR_ITEMS; owned = state.ownedDecor; equipped = ''; }
+
+  area.innerHTML = `<div class="shop-grid">${items.map(it => {
+    const isOwned = owned.includes(it.id);
+    const isEq = state.roomSub === 'decor' ? state.activeDecor.includes(it.id) : equipped === it.id;
+    const isPrev = state.previewItem && state.previewItem.type === state.roomSub && state.previewItem.id === it.id;
+
+    let btnHtml = '';
+    if (isOwned) {
+      btnHtml = `<button class="item-btn owned">${isEq ? '✅ Стоит / Надето' : 'Поставить / Надеть'}</button>`;
+    } else if (isPrev) {
+      btnHtml = `<button class="item-btn confirm-step">2-й клик: Купить (${it.cost} ⭐)</button>`;
+    } else {
+      btnHtml = `<button class="item-btn buy">1-й клик: Примерить (${it.cost} ⭐)</button>`;
+    }
+
+    const onClickFn = isOwned
+      ? `equipItem('${state.roomSub}', '${it.id}')`
+      : `handleTwoClickShop('${state.roomSub}', '${it.id}')`;
+
+    return `
+      <div class="item-card ${isPrev ? 'previewing' : ''} ${isEq ? 'equipped' : ''}" onclick="${onClickFn}">
+        <div class="item-icon">${it.icon}</div>
+        <div class="item-name">${it.name}</div>
+        <div class="item-desc">${isPrev ? '👀 Примерка в 3D! Нажми 2-й раз' : it.desc}</div>
+        ${btnHtml}
+      </div>
+    `;
+  }).join('')}</div>`;
+}
+
+// СИСТЕМА ПОКУПКИ В 2 КЛИКА
+let pendingPurchase = null;
+
+function handleTwoClickShop(type, id) {
+  const isSamePreview = state.previewItem && state.previewItem.type === type && state.previewItem.id === id;
+  const pool = type === 'hats' ? HAT_ITEMS : type === 'outfits' ? OUTFIT_ITEMS : DECOR_ITEMS;
+  const item = pool.find(x => x.id === id);
+
+  if (!isSamePreview) {
+    state.previewItem = { type, id };
+    if (type === 'decor' && item && typeof item.yaw === 'number') {
+      roomCam.targetYaw = item.yaw;
+      roomCam.targetDist = 3.95;
+    } else {
+      roomCam.targetYaw = 0;
+      roomCam.targetDist = 3.55;
+    }
+    document.getElementById('roomSpeech').textContent =
+      type === 'decor'
+        ? `Примеряю «${item.name}»! Нажми 2-й раз, чтобы купить.`
+        : `Примеряю «${item.name}»! Нажми 2-й раз, чтобы купить.`;
+    renderRoomShop();
+    return;
+  }
+
+  pendingPurchase = { type, item };
+  document.getElementById('modalIcon').textContent = item.icon;
+  document.getElementById('modalText').textContent = `Подтвердить покупку «${item.name}» за ${item.cost} ⭐?`;
+  document.getElementById('confirmModal').classList.add('open');
+}
+
+document.getElementById('modalConfirmBtn').onclick = () => {
+  if (!pendingPurchase) return;
+  const { type, item } = pendingPurchase;
+  if (state.stars < item.cost) {
+    showToast('Не хватает звёздочек! Реши ещё пару задачек ⭐');
+    closeConfirmModal();
+    return;
+  }
+  state.stars -= item.cost;
+  if (type === 'hats') { state.ownedHats.push(item.id); state.equippedHat = item.id; }
+  if (type === 'outfits') { state.ownedOutfits.push(item.id); state.equippedOutfit = item.id; }
+  if (type === 'decor') {
+    if (!state.ownedDecor.includes(item.id)) state.ownedDecor.push(item.id);
+    if (!state.activeDecor.includes(item.id)) state.activeDecor.push(item.id);
+  }
+  state.previewItem = null;
+  updateTopStats();
+  closeConfirmModal();
+  renderRoomShop();
+  document.getElementById('roomSpeech').textContent = `Ура! Куплено: «${item.name}»!`;
+  showToast(`Куплено: ${item.name}!`);
+};
+
+function closeConfirmModal() {
+  document.getElementById('confirmModal').classList.remove('open');
+  pendingPurchase = null;
+}
+
+function equipItem(type, id) {
+  state.previewItem = null;
+  if (type === 'hats') state.equippedHat = id;
+  if (type === 'outfits') state.equippedOutfit = id;
+  if (type === 'decor') {
+    const item = DECOR_ITEMS.find(x => x.id === id);
+    if (state.activeDecor.includes(id)) {
+      state.activeDecor = state.activeDecor.filter(x => x !== id);
+    } else {
+      state.activeDecor.push(id);
+      if (item && typeof item.yaw === 'number') {
+        roomCam.targetYaw = item.yaw;
+      }
+    }
+  }
+  renderRoomShop();
+}
+
+function setFur(key) {
+  state.fur = key;
+  document.getElementById('roomSpeech').textContent = `Теперь я — ${FUR_COLORS[key].name}!`;
+  renderRoomShop();
+}
+
+function feedCat(foodId) {
+  const item = FOOD_ITEMS.find(f => f.id === foodId);
+  if (!item) return;
+  if (state.stars < item.cost) {
+    showToast('Мало звёздочек! Загляни в темы или контрольные ⭐');
+    return;
+  }
+  state.stars -= item.cost;
+  state.hunger = Math.max(0, Math.min(100, state.hunger + item.hunger));
+  state.thirst = Math.max(0, Math.min(100, state.thirst + item.thirst));
+  state.actionAnim = { kind: item.kind, itemId: item.id, timer: 0, duration: 3.4 };
+  roomCam.targetYaw = 0;
+  roomCam.targetDist = 3.5;
+  document.getElementById('roomSpeech').textContent =
+    item.kind === 'eat' ? `Ням-ням! Вкусный ${item.name.toLowerCase()}!` : `Лап-лап! Освежающий ${item.name.toLowerCase()}!`;
+  updateTopStats();
+}
+
+function updateTopStats() {
+  document.getElementById('starCount').textContent = state.stars;
+  document.getElementById('solvedCount').textContent = state.solved;
+  document.getElementById('hungerText').textContent = state.hunger + '%';
+  document.getElementById('thirstText').textContent = state.thirst + '%';
+  document.getElementById('hungerBar').style.width = state.hunger + '%';
+  document.getElementById('thirstBar').style.width = state.thirst + '%';
+
+  const badge = document.getElementById('moodBadge');
+  badge.classList.remove('warn', 'bad');
+  if (state.hunger < 40 && state.thirst < 40) {
+    badge.textContent = '😿 Хочет есть и пить';
+    badge.classList.add('bad');
+  } else if (state.hunger < 40) {
+    badge.textContent = '🙀 Голодный котик';
+    badge.classList.add('warn');
+  } else if (state.thirst < 40) {
+    badge.textContent = '😿 Хочет пить';
+    badge.classList.add('warn');
+  } else {
+    badge.textContent = '😺 Добрый котик';
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+setInterval(() => {
+  state.hunger = Math.max(15, state.hunger - 1);
+  state.thirst = Math.max(15, state.thirst - 1);
+  updateTopStats();
+}, 22000);
+
+// ==================== ВСТРОЕННЫЙ 3D-ДВИЖОК НА HTML5 CANVAS ====================
+// При входе в комнату камера настроена на широкий панорамный обзор всей большой комнаты (dist: 4.15)!
+const roomCam = { yaw: 0, targetYaw: 0, pitch: 0.22, dist: 4.15, targetDist: 4.15 };
+let dragState = null;
+
+function resetRoomCam() {
+  roomCam.targetYaw = 0;
+  roomCam.pitch = 0.22;
+  roomCam.targetDist = 4.15;
+}
+function adjustZoom(delta) {
+  roomCam.targetDist = Math.max(2.4, Math.min(5.3, roomCam.targetDist + delta));
+}
+
+function bindCanvasDrag(canvas) {
+  canvas.addEventListener('pointerdown', e => {
+    dragState = { x: e.clientX, y: e.clientY, yaw: roomCam.yaw, pitch: roomCam.pitch };
+  });
+  window.addEventListener('pointermove', e => {
+    if (!dragState) return;
+    const dx = (e.clientX - dragState.x) * 0.008;
+    const dy = (e.clientY - dragState.y) * 0.006;
+    roomCam.yaw = Math.max(-1.05, Math.min(1.05, dragState.yaw + dx));
+    roomCam.targetYaw = roomCam.yaw;
+    roomCam.pitch = Math.max(0.02, Math.min(0.55, dragState.pitch + dy));
+  });
+  window.addEventListener('pointerup', () => { dragState = null; });
+}
+
+function project3D(x, y, z, cam, w, h) {
+  const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+  const rx = x * cy - z * sy;
+  const rz = x * sy + z * cy;
+  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  const ry = y * cp - rz * sp;
+  const fz = y * sp + rz * cp;
+  const depth = cam.dist - fz;
+  if (depth <= 0.25) return null;
+  const fov = Math.min(w, h) * 0.90;
+  const scale = fov / depth;
+  return {
+    sx: w * 0.5 + rx * scale,
+    sy: h * 0.55 - ry * scale,
+    scale,
+    depth
+  };
+}
+
+function drawSphere3D(ctx, x, y, z, rx, ry, rz, color, cam, w, h, list, shade = true) {
+  const p = project3D(x, y, z, cam, w, h);
+  if (!p) return;
+  list.push({
+    depth: p.depth,
+    draw() {
+      const rw = rx * p.scale;
+      const rh = ry * p.scale;
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(p.sx, p.sy, Math.max(1, rw), Math.max(1, rh), 0, 0, Math.PI * 2);
+      if (shade && color.startsWith('#')) {
+        const g = ctx.createRadialGradient(p.sx - rw * 0.28, p.sy - rh * 0.32, rw * 0.1, p.sx, p.sy, Math.max(rw, rh));
+        g.addColorStop(0, lightenHex(color, 26));
+        g.addColorStop(0.65, color);
+        g.addColorStop(1, darkenHex(color, 28));
+        ctx.fillStyle = g;
+      } else {
+        ctx.fillStyle = color;
+      }
+      ctx.fill();
+      ctx.restore();
+    }
+  });
+}
+
+function drawQuad3D(ctx, pts, color, stroke, cam, w, h, list, labelObj = null) {
+  const proj = pts.map(pt => project3D(pt[0], pt[1], pt[2], cam, w, h));
+  if (proj.some(p => !p)) return;
+  const avgDepth = proj.reduce((s, p) => s + p.depth, 0) / proj.length;
+  list.push({
+    depth: avgDepth,
+    draw() {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(proj[0].sx, proj[0].sy);
+      for (let i = 1; i < proj.length; i++) ctx.lineTo(proj[i].sx, proj[i].sy);
+      ctx.closePath();
+      if (color) { ctx.fillStyle = color; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.4; ctx.stroke(); }
+      if (labelObj && proj.length >= 4) {
+        const cx = (proj[0].sx + proj[1].sx + proj[2].sx + proj[3].sx) * 0.25;
+        const cy = (proj[0].sy + proj[1].sy + proj[2].sy + proj[3].sy) * 0.25;
+        const faceW = Math.hypot(proj[1].sx - proj[0].sx, proj[1].sy - proj[0].sy);
+        if (faceW > 12) {
+          ctx.fillStyle = labelObj.color || '#ffffff';
+          ctx.font = `900 ${Math.max(10, Math.round(faceW * (labelObj.scale || 0.56)))}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(labelObj.text, cx, cy + 1);
+        }
+      }
+      ctx.restore();
+    }
+  });
+}
+
+// Объёмный 6-гранный 3D-блок с отсечением задних граней
+function drawBox3D(ctx, cx, cy, cz, sx, sy, sz, colors, stroke, cam, w, h, list, frontLabel = null) {
+  const hx = sx * 0.5, hy = sy * 0.5, hz = sz * 0.5;
+  const v = [
+    [cx - hx, cy - hy, cz - hz],
+    [cx + hx, cy - hy, cz - hz],
+    [cx + hx, cy + hy, cz - hz],
+    [cx - hx, cy + hy, cz - hz],
+    [cx - hx, cy - hy, cz + hz],
+    [cx + hx, cy - hy, cz + hz],
+    [cx + hx, cy + hy, cz + hz],
+    [cx - hx, cy + hy, cz + hz]
+  ];
+  const faces = [
+    { idx: [4, 5, 6, 7], col: colors.front, lbl: frontLabel },
+    { idx: [1, 0, 3, 2], col: colors.back || colors.side },
+    { idx: [7, 6, 2, 3], col: colors.top },
+    { idx: [0, 1, 5, 4], col: colors.bottom || colors.side },
+    { idx: [5, 1, 2, 6], col: colors.side },
+    { idx: [0, 4, 7, 3], col: colors.side }
+  ];
+  faces.forEach(f => {
+    const pts = f.idx.map(i => v[i]);
+    const p0 = project3D(pts[0][0], pts[0][1], pts[0][2], cam, w, h);
+    const p1 = project3D(pts[1][0], pts[1][1], pts[1][2], cam, w, h);
+    const p2 = project3D(pts[2][0], pts[2][1], pts[2][2], cam, w, h);
+    if (!p0 || !p1 || !p2) return;
+    const cross = (p1.sx - p0.sx) * (p2.sy - p0.sy) - (p1.sy - p0.sy) * (p2.sx - p0.sx);
+    if (cross < 0) {
+      drawQuad3D(ctx, pts, f.col, stroke, cam, w, h, list, f.lbl);
+    }
+  });
+}
+
+function lightenHex(hex, amt) {
+  if (!hex || !hex.startsWith('#')) return hex;
+  const n = parseInt(hex.replace('#', ''), 16);
+  const r = Math.min(255, (n >> 16) + amt);
+  const g = Math.min(255, ((n >> 8) & 255) + amt);
+  const b = Math.min(255, (n & 255) + amt);
+  return `rgb(${r},${g},${b})`;
+}
+function darkenHex(hex, amt) {
+  if (!hex || !hex.startsWith('#')) return hex;
+  const n = parseInt(hex.replace('#', ''), 16);
+  const r = Math.max(0, (n >> 16) - amt);
+  const g = Math.max(0, ((n >> 8) & 255) - amt);
+  const b = Math.max(0, (n & 255) - amt);
+  return `rgb(${r},${g},${b})`;
+}
+
+// ==================== 3D-МОДЕЛЬ КОТИКА МУРЗИКА ====================
+function buildMurzikPrimitives(ctx, t, cam, w, h, list, isRoom) {
+  const fur = FUR_COLORS[state.fur];
+  const breathe = Math.sin(t * 2.6) * 0.018;
+  const anim = state.actionAnim;
+  let headPitch = 0, mouthOpen = 0, tongueOut = 0;
+
+  if (anim) {
+    const cycle = Math.sin(t * 14);
+    headPitch = -0.26 + Math.abs(cycle) * 0.06;
+    if (anim.kind === 'eat') {
+      mouthOpen = 0.5 + 0.5 * cycle;
+    } else {
+      mouthOpen = 0.65;
+      tongueOut = 0.5 + 0.5 * Math.sin(t * 18);
+    }
+  }
+
+  const activeHat = (state.previewItem && state.previewItem.type === 'hats') ? state.previewItem.id : state.equippedHat;
+  const activeOutfit = (state.previewItem && state.previewItem.type === 'outfits') ? state.previewItem.id : state.equippedOutfit;
+
+  // Хвостик сзади (-Z)
+  for (let i = 0; i < 7; i++) {
+    const frac = i / 6;
+    const tx = Math.sin(t * 3.1 + frac * 2.2) * (0.14 + frac * 0.24);
+    const ty = -0.35 + frac * 0.52;
+    const tz = -0.34 - frac * 0.34;
+    drawSphere3D(ctx, tx, ty, tz, 0.075 - frac * 0.02, 0.075 - frac * 0.02, 0.075, i === 6 ? fur.light : fur.main, cam, w, h, list);
+  }
+
+  // Туловище и грудка (+Z)
+  drawSphere3D(ctx, 0, -0.24 + breathe, 0, 0.36, 0.42 + breathe, 0.33, fur.main, cam, w, h, list);
+  drawSphere3D(ctx, 0, -0.21 + breathe, 0.22, 0.23, 0.28, 0.16, fur.belly, cam, w, h, list);
+
+  // Костюмы
+  if (activeOutfit === 'hoodie') {
+    drawSphere3D(ctx, 0, -0.25 + breathe, 0.03, 0.38, 0.41, 0.35, '#2563eb', cam, w, h, list);
+  } else if (activeOutfit === 'vest') {
+    drawSphere3D(ctx, 0, -0.25 + breathe, 0.03, 0.37, 0.40, 0.34, '#7c3aed', cam, w, h, list);
+  } else if (activeOutfit === 'space') {
+    drawSphere3D(ctx, 0, -0.25 + breathe, 0.03, 0.40, 0.43, 0.37, '#e2e8f0', cam, w, h, list);
+  } else if (activeOutfit === 'superhero') {
+    drawQuad3D(ctx, [[-0.36, 0.02, -0.18], [0.36, 0.02, -0.18], [0.48, -0.62, -0.38], [-0.48, -0.62, -0.38]], '#dc2626', '#991b1b', cam, w, h, list);
+  }
+
+  if (activeOutfit === 'bowtie') {
+    drawQuad3D(ctx, [[-0.14, 0.05, 0.34], [0, 0.01, 0.35], [-0.14, -0.05, 0.34]], '#ef4444', null, cam, w, h, list);
+    drawQuad3D(ctx, [[0.14, 0.05, 0.34], [0, 0.01, 0.35], [0.14, -0.05, 0.34]], '#ef4444', null, cam, w, h, list);
+    drawSphere3D(ctx, 0, 0.0, 0.35, 0.04, 0.04, 0.04, '#b91c1c', cam, w, h, list);
+  } else if (activeOutfit === 'tie') {
+    drawQuad3D(ctx, [[-0.05, 0.02, 0.35], [0.05, 0.02, 0.35], [0.07, -0.26, 0.37], [0, -0.34, 0.36], [-0.07, -0.26, 0.37]], '#1d4ed8', '#93c5fd', cam, w, h, list);
+  } else if (activeOutfit === 'scarf') {
+    drawSphere3D(ctx, 0, 0.04, 0.04, 0.33, 0.09, 0.33, '#ef4444', cam, w, h, list);
+    drawQuad3D(ctx, [[0.14, 0.04, 0.32], [0.24, 0.04, 0.32], [0.26, -0.30, 0.35], [0.16, -0.30, 0.35]], '#fbbf24', null, cam, w, h, list);
+  } else if (activeOutfit === 'medal') {
+    drawSphere3D(ctx, 0, -0.18, 0.36, 0.08, 0.08, 0.03, '#fbbf24', cam, w, h, list);
+  } else if (activeOutfit === 'bell') {
+    drawSphere3D(ctx, 0, 0.02, 0.02, 0.31, 0.06, 0.31, '#dc2626', cam, w, h, list);
+    drawSphere3D(ctx, 0, -0.01, 0.35, 0.055, 0.055, 0.055, '#fbbf24', cam, w, h, list);
+  } else if (activeOutfit === 'kimono') {
+    drawSphere3D(ctx, 0, -0.28, 0.02, 0.37, 0.07, 0.35, '#0f172a', cam, w, h, list);
+  }
+
+  // Белые носочки на лапках
+  drawSphere3D(ctx, -0.17, -0.58, 0.22, 0.11, 0.09, 0.14, fur.belly, cam, w, h, list);
+  drawSphere3D(ctx,  0.17, -0.58, 0.22, 0.11, 0.09, 0.14, fur.belly, cam, w, h, list);
+  drawSphere3D(ctx, -0.28, -0.56, -0.06, 0.11, 0.09, 0.13, fur.belly, cam, w, h, list);
+  drawSphere3D(ctx,  0.28, -0.56, -0.06, 0.11, 0.09, 0.13, fur.belly, cam, w, h, list);
+
+  // Голова
+  const hy = 0.33 + breathe + headPitch * 0.45;
+  const hz = 0.08 - headPitch * 0.45;
+
+  drawSphere3D(ctx, 0, hy, hz, 0.41, 0.36, 0.38, fur.main, cam, w, h, list);
+  drawSphere3D(ctx, -0.13, hy - 0.08, hz + 0.31, 0.14, 0.11, 0.12, fur.belly, cam, w, h, list);
+  drawSphere3D(ctx,  0.13, hy - 0.08, hz + 0.31, 0.14, 0.11, 0.12, fur.belly, cam, w, h, list);
+
+  // Полоски на лбу
+  drawQuad3D(ctx, [[-0.03, hy + 0.28, hz + 0.27], [0.03, hy + 0.28, hz + 0.27], [0.02, hy + 0.17, hz + 0.35], [-0.02, hy + 0.17, hz + 0.35]], fur.dark, null, cam, w, h, list);
+  drawQuad3D(ctx, [[-0.11, hy + 0.25, hz + 0.28], [-0.06, hy + 0.26, hz + 0.28], [-0.06, hy + 0.17, hz + 0.34], [-0.10, hy + 0.17, hz + 0.34]], fur.dark, null, cam, w, h, list);
+  drawQuad3D(ctx, [[0.06, hy + 0.26, hz + 0.28], [0.11, hy + 0.25, hz + 0.28], [0.10, hy + 0.17, hz + 0.34], [0.06, hy + 0.17, hz + 0.34]], fur.dark, null, cam, w, h, list);
+
+  // Ушки с розовыми вставками
+  drawQuad3D(ctx, [[-0.34, hy + 0.18, hz + 0.02], [-0.14, hy + 0.30, hz + 0.05], [-0.30, hy + 0.58, hz + 0.04]], fur.main, fur.dark, cam, w, h, list);
+  drawQuad3D(ctx, [[ 0.34, hy + 0.18, hz + 0.02], [ 0.14, hy + 0.30, hz + 0.05], [ 0.30, hy + 0.58, hz + 0.04]], fur.main, fur.dark, cam, w, h, list);
+  drawQuad3D(ctx, [[-0.30, hy + 0.22, hz + 0.05], [-0.17, hy + 0.30, hz + 0.07], [-0.28, hy + 0.50, hz + 0.06]], '#fda4af', null, cam, w, h, list);
+  drawQuad3D(ctx, [[ 0.30, hy + 0.22, hz + 0.05], [ 0.17, hy + 0.30, hz + 0.07], [ 0.28, hy + 0.50, hz + 0.06]], '#fda4af', null, cam, w, h, list);
+
+  // Большие блестящие глаза с морганием
+  const blink = (Math.sin(t * 1.9) > 0.96);
+  const eyeH = blink ? 0.015 : 0.088;
+  drawSphere3D(ctx, -0.15, hy + 0.03, hz + 0.34, 0.082, eyeH, 0.05, '#0f172a', cam, w, h, list, false);
+  drawSphere3D(ctx,  0.15, hy + 0.03, hz + 0.34, 0.082, eyeH, 0.05, '#0f172a', cam, w, h, list, false);
+  if (!blink) {
+    drawSphere3D(ctx, -0.17, hy + 0.055, hz + 0.37, 0.028, 0.028, 0.02, '#ffffff', cam, w, h, list, false);
+    drawSphere3D(ctx,  0.13, hy + 0.055, hz + 0.37, 0.028, 0.028, 0.02, '#ffffff', cam, w, h, list, false);
+  }
+
+  if (activeOutfit === 'glasses') {
+    drawQuad3D(ctx, [[-0.25, hy + 0.12, hz + 0.38], [-0.05, hy + 0.12, hz + 0.38], [-0.05, hy - 0.05, hz + 0.38], [-0.25, hy - 0.05, hz + 0.38]], 'rgba(56,189,248,0.18)', '#0f172a', cam, w, h, list);
+    drawQuad3D(ctx, [[ 0.05, hy + 0.12, hz + 0.38], [ 0.25, hy + 0.12, hz + 0.38], [ 0.25, hy - 0.05, hz + 0.38], [ 0.05, hy - 0.05, hz + 0.38]], 'rgba(56,189,248,0.18)', '#0f172a', cam, w, h, list);
+    drawQuad3D(ctx, [[-0.05, hy + 0.05, hz + 0.39], [0.05, hy + 0.05, hz + 0.39], [0.05, hy + 0.03, hz + 0.39], [-0.05, hy + 0.03, hz + 0.39]], '#0f172a', null, cam, w, h, list);
+  }
+
+  // Носик, ротик и усики
+  drawSphere3D(ctx, 0, hy - 0.05, hz + 0.38, 0.045, 0.032, 0.03, '#fb7185', cam, w, h, list);
+
+  if (mouthOpen > 0.05) {
+    drawSphere3D(ctx, 0, hy - 0.14, hz + 0.34, 0.075, 0.065 * mouthOpen, 0.05, '#881337', cam, w, h, list, false);
+    if (tongueOut > 0.05) {
+      drawSphere3D(ctx, 0, hy - 0.17 - tongueOut * 0.04, hz + 0.37, 0.045, 0.055 * tongueOut, 0.03, '#f43f5e', cam, w, h, list, false);
+    }
+  } else {
+    drawQuad3D(ctx, [[-0.06, hy - 0.12, hz + 0.37], [0, hy - 0.15, hz + 0.38], [0.06, hy - 0.12, hz + 0.37]], null, '#7f1d1d', cam, w, h, list);
+  }
+
+  const wColor = 'rgba(255,255,255,0.78)';
+  drawQuad3D(ctx, [[-0.22, hy - 0.06, hz + 0.34], [-0.46, hy - 0.03, hz + 0.30]], null, wColor, cam, w, h, list);
+  drawQuad3D(ctx, [[-0.22, hy - 0.10, hz + 0.34], [-0.46, hy - 0.12, hz + 0.30]], null, wColor, cam, w, h, list);
+  drawQuad3D(ctx, [[ 0.22, hy - 0.06, hz + 0.34], [ 0.46, hy - 0.03, hz + 0.30]], null, wColor, cam, w, h, list);
+  drawQuad3D(ctx, [[ 0.22, hy - 0.10, hz + 0.34], [ 0.46, hy - 0.12, hz + 0.30]], null, wColor, cam, w, h, list);
+
+  // Шапки и указка-вертолётик
+  if (activeHat === 'propeller') {
+    drawSphere3D(ctx, 0, hy + 0.33, hz + 0.04, 0.27, 0.14, 0.27, '#ef4444', cam, w, h, list);
+    drawQuad3D(ctx, [[-0.20, hy + 0.29, hz + 0.22], [0.20, hy + 0.29, hz + 0.22], [0.22, hy + 0.27, hz + 0.42], [-0.22, hy + 0.27, hz + 0.42]], '#3b82f6', '#1d4ed8', cam, w, h, list);
+    const ang = t * 14;
+    const px = Math.cos(ang) * 0.28, pz = Math.sin(ang) * 0.28;
+    drawQuad3D(ctx, [[-px, hy + 0.51, hz - pz], [px, hy + 0.51, hz + pz], [px * 0.9, hy + 0.53, hz + pz * 0.9], [-px * 0.9, hy + 0.53, hz - pz * 0.9]], '#fbbf24', '#b45309', cam, w, h, list);
+  } else if (activeHat === 'pointer') {
+    drawQuad3D(ctx, [[0.30, -0.35, 0.25], [0.56, 0.38, 0.34], [0.59, 0.37, 0.34], [0.33, -0.36, 0.25]], '#fbbf24', '#b45309', cam, w, h, list);
+    const ang = t * 16;
+    const px = Math.cos(ang) * 0.26, pz = Math.sin(ang) * 0.26;
+    drawQuad3D(ctx, [[0.57 - px, 0.41, 0.34 - pz], [0.57 + px, 0.41, 0.34 + pz]], null, '#38bdf8', cam, w, h, list);
+    drawSphere3D(ctx, 0.57, 0.41, 0.34, 0.05, 0.05, 0.05, '#ef4444', cam, w, h, list);
+  } else if (activeHat === 'grad') {
+    drawQuad3D(ctx, [[-0.34, hy + 0.38, hz - 0.26], [0.34, hy + 0.38, hz - 0.26], [0.34, hy + 0.38, hz + 0.32], [-0.34, hy + 0.38, hz + 0.32]], '#1e293b', '#fbbf24', cam, w, h, list);
+    drawSphere3D(ctx, 0.28, hy + 0.32, hz + 0.24, 0.04, 0.09, 0.04, '#fbbf24', cam, w, h, list);
+  } else if (activeHat === 'crown') {
+    drawQuad3D(ctx, [[-0.22, hy + 0.32, hz + 0.14], [-0.16, hy + 0.52, hz + 0.18], [-0.08, hy + 0.38, hz + 0.18], [0, hy + 0.55, hz + 0.18], [0.08, hy + 0.38, hz + 0.18], [0.16, hy + 0.52, hz + 0.18], [0.22, hy + 0.32, hz + 0.14]], '#fbbf24', '#b45309', cam, w, h, list);
+  } else if (activeHat === 'wizard') {
+    drawQuad3D(ctx, [[-0.28, hy + 0.32, hz + 0.05], [0.28, hy + 0.32, hz + 0.05], [0.02, hy + 0.78, hz + 0.04]], '#6d28d9', '#fbbf24', cam, w, h, list);
+  } else if (activeHat === 'pirate') {
+    drawQuad3D(ctx, [[-0.38, hy + 0.30, hz + 0.12], [0.38, hy + 0.30, hz + 0.12], [0, hy + 0.56, hz + 0.14]], '#0f172a', '#fbbf24', cam, w, h, list);
+  } else if (activeHat === 'headphones') {
+    drawSphere3D(ctx, -0.41, hy + 0.05, hz + 0.04, 0.09, 0.14, 0.12, '#38bdf8', cam, w, h, list);
+    drawSphere3D(ctx,  0.41, hy + 0.05, hz + 0.04, 0.09, 0.14, 0.12, '#38bdf8', cam, w, h, list);
+  } else if (activeHat === 'cowboy') {
+    drawSphere3D(ctx, 0, hy + 0.32, hz + 0.05, 0.42, 0.06, 0.38, '#92400e', cam, w, h, list);
+    drawSphere3D(ctx, 0, hy + 0.41, hz + 0.05, 0.22, 0.14, 0.22, '#78350f', cam, w, h, list);
+  } else if (activeHat === 'chef') {
+    drawSphere3D(ctx, 0, hy + 0.45, hz + 0.04, 0.27, 0.20, 0.27, '#ffffff', cam, w, h, list);
+  } else if (activeHat === 'santa') {
+    drawQuad3D(ctx, [[-0.26, hy + 0.32, hz + 0.06], [0.26, hy + 0.32, hz + 0.06], [0.16, hy + 0.68, hz + 0.02]], '#dc2626', null, cam, w, h, list);
+    drawSphere3D(ctx, 0.18, hy + 0.68, hz + 0.02, 0.07, 0.07, 0.07, '#ffffff', cam, w, h, list);
+  } else if (activeHat === 'halo') {
+    drawSphere3D(ctx, 0, hy + 0.58, hz + 0.02, 0.25, 0.04, 0.25, '#fde047', cam, w, h, list);
+  }
+
+  // Миска с детализированной едой перед Мурзиком
+  if (isRoom) {
+    drawSphere3D(ctx, 0, -0.58, 0.56, 0.25, 0.09, 0.21, '#38bdf8', cam, w, h, list);
+    drawSphere3D(ctx, 0, -0.53, 0.56, 0.21, 0.05, 0.17, '#0284c7', cam, w, h, list);
+
+    if (anim) {
+      const fId = anim.itemId;
+      if (fId === 'fish' || fId === 'salmon') {
+        drawSphere3D(ctx, -0.02, -0.49, 0.56, 0.15, 0.055, 0.08, fId === 'salmon' ? '#fb7185' : '#d97706', cam, w, h, list);
+        drawQuad3D(ctx, [[0.11, -0.49, 0.56], [0.20, -0.43, 0.54], [0.20, -0.55, 0.58]], '#b45309', null, cam, w, h, list);
+        drawSphere3D(ctx, -0.06, -0.46, 0.60, 0.05, 0.02, 0.05, '#fde047', cam, w, h, list);
+      } else if (fId === 'shrimp') {
+        drawSphere3D(ctx, -0.06, -0.49, 0.55, 0.08, 0.05, 0.07, '#fb923c', cam, w, h, list);
+        drawSphere3D(ctx,  0.06, -0.49, 0.57, 0.08, 0.05, 0.07, '#f97316', cam, w, h, list);
+      } else if (fId === 'chicken' || fId === 'sausage') {
+        drawSphere3D(ctx, 0, -0.49, 0.56, 0.14, 0.06, 0.08, '#b45309', cam, w, h, list);
+        drawSphere3D(ctx, 0.14, -0.49, 0.56, 0.04, 0.03, 0.03, '#fef3c7', cam, w, h, list);
+      } else if (fId === 'cake') {
+        drawSphere3D(ctx, 0, -0.48, 0.56, 0.12, 0.08, 0.11, '#f472b6', cam, w, h, list);
+        drawSphere3D(ctx, 0, -0.41, 0.56, 0.035, 0.035, 0.035, '#dc2626', cam, w, h, list);
+      } else if (fId === 'kibble') {
+        for (let k = -2; k <= 2; k++) {
+          drawSphere3D(ctx, k * 0.05, -0.50, 0.55 + (k % 2) * 0.03, 0.04, 0.035, 0.04, '#92400e', cam, w, h, list);
+        }
+      } else {
+        const liqCol = fId === 'smoothie' ? '#f43f5e' : fId === 'soup' ? '#f59e0b' : fId === 'ryazhenka' ? '#fed7aa' : '#ffffff';
+        drawSphere3D(ctx, 0, -0.51, 0.56, 0.19, 0.035, 0.15, liqCol, cam, w, h, list);
+        if (fId === 'smoothie') {
+          drawQuad3D(ctx, [[0.06, -0.50, 0.56], [0.16, -0.32, 0.58], [0.18, -0.32, 0.58], [0.08, -0.50, 0.56]], '#38bdf8', null, cam, w, h, list);
+        }
+      }
+    }
+  }
+}
+
+// ==================== ПРОСТОРНАЯ 3D-КОМНАТА БЕЗ ПЕРЕСЕЧЕНИЙ ПРЕДМЕТОВ ====================
+function hasDecor(id) {
+  if (state.activeDecor.includes(id)) return true;
+  if (state.previewItem && state.previewItem.type === 'decor' && state.previewItem.id === id) return true;
+  return false;
+}
+
+function buildRoomEnvironment(ctx, t, cam, w, h, list) {
+  const th = ROOM_THEMES[state.roomTheme] || ROOM_THEMES.cozy;
+
+  // Большой паркетный пол (x: -1.85..+1.85, z: -1.35..+1.15)
+  drawQuad3D(ctx, [[-1.85, -0.66, -1.35], [1.85, -0.66, -1.35], [1.85, -0.66, 1.15], [-1.85, -0.66, 1.15]], th.floor, '#451a03', cam, w, h, list);
+  for (let px = -1.5; px <= 1.5; px += 0.5) {
+    drawQuad3D(ctx, [[px, -0.658, -1.35], [px, -0.658, 1.15]], null, th.plank, cam, w, h, list);
+  }
+  for (let pz = -1.0; pz <= 0.8; pz += 0.45) {
+    drawQuad3D(ctx, [[-1.85, -0.658, pz], [1.85, -0.658, pz]], null, th.plank, cam, w, h, list);
+  }
+
+  // Задняя и боковые стены
+  drawQuad3D(ctx, [[-1.85, 1.48, -1.30], [1.85, 1.48, -1.30], [1.85, -0.66, -1.30], [-1.85, -0.66, -1.30]], th.wall, th.wallEdge, cam, w, h, list);
+  drawQuad3D(ctx, [[-1.85, 1.48, 1.15], [-1.85, 1.48, -1.30], [-1.85, -0.66, -1.30], [-1.85, -0.66, 1.15]], th.sideWall, th.wallEdge, cam, w, h, list);
+  drawQuad3D(ctx, [[1.85, 1.48, -1.30], [1.85, 1.48, 1.15], [1.85, -0.66, 1.15], [1.85, -0.66, -1.30]], th.sideWall, th.wallEdge, cam, w, h, list);
+
+  // Нижние деревянные стеновые панели и плинтус
+  drawQuad3D(ctx, [[-1.85, 0.14, -1.28], [1.85, 0.14, -1.28], [1.85, -0.66, -1.28], [-1.85, -0.66, -1.28]], th.panel, '#451a03', cam, w, h, list);
+  drawQuad3D(ctx, [[-1.85, -0.58, -1.26], [1.85, -0.58, -1.26], [1.85, -0.66, -1.26], [-1.85, -0.66, -1.26]], '#451a03', null, cam, w, h, list);
+
+  // Панорамное окно слева на задней стене (x: -1.16..-0.62)
+  drawQuad3D(ctx, [[-1.16, 1.18, -1.27], [-0.62, 1.18, -1.27], [-0.62, 0.46, -1.27], [-1.16, 0.46, -1.27]], th.skyBot, '#ffffff', cam, w, h, list);
+  drawQuad3D(ctx, [[-1.16, 1.18, -1.268], [-0.62, 1.18, -1.268], [-0.62, 0.84, -1.268], [-1.16, 0.84, -1.268]], th.skyTop, null, cam, w, h, list);
+  if (state.roomTheme === 'space') {
+    drawSphere3D(ctx, -0.78, 1.02, -1.25, 0.06, 0.06, 0.01, '#fef08a', cam, w, h, list, false);
+    drawSphere3D(ctx, -1.00, 0.96, -1.25, 0.015, 0.015, 0.01, '#ffffff', cam, w, h, list, false);
+    drawSphere3D(ctx, -0.88, 0.68, -1.25, 0.015, 0.015, 0.01, '#38bdf8', cam, w, h, list, false);
+  } else {
+    drawSphere3D(ctx, -0.76, 1.04, -1.25, 0.065, 0.065, 0.01, '#fde047', cam, w, h, list, false);
+    drawSphere3D(ctx, -0.98, 0.92, -1.25, 0.09, 0.04, 0.01, '#ffffff', cam, w, h, list, false);
+  }
+  drawQuad3D(ctx, [[-0.90, 1.18, -1.26], [-0.88, 1.18, -1.26], [-0.88, 0.46, -1.26], [-0.90, 0.46, -1.26]], '#ffffff', null, cam, w, h, list);
+  drawQuad3D(ctx, [[-1.16, 0.83, -1.26], [-0.62, 0.83, -1.26], [-0.62, 0.81, -1.26], [-1.16, 0.81, -1.26]], '#ffffff', null, cam, w, h, list);
+  drawQuad3D(ctx, [[-1.22, 1.22, -1.23], [-1.08, 1.22, -1.23], [-1.08, 0.36, -1.23], [-1.22, 0.36, -1.23]], th.curtain, th.curtainTrim, cam, w, h, list);
+  drawQuad3D(ctx, [[-0.70, 1.22, -1.23], [-0.56, 1.22, -1.23], [-0.56, 0.36, -1.23], [-0.70, 0.36, -1.23]], th.curtain, th.curtainTrim, cam, w, h, list);
+
+  // Настенные часики справа сверху (x: 0.82, y: 1.10)
+  drawSphere3D(ctx, 0.82, 1.10, -1.25, 0.11, 0.11, 0.02, '#ffffff', cam, w, h, list);
+  drawQuad3D(ctx, [[0.82, 1.10, -1.23], [0.82, 1.17, -1.23]], null, '#0f172a', cam, w, h, list);
+  drawQuad3D(ctx, [[0.82, 1.10, -1.23], [0.88, 1.10, -1.23]], null, '#ef4444', cam, w, h, list);
+
+  // 1. ШКОЛЬНАЯ ДОСКА (x: -0.44..+0.60, z: -1.25)
+  if (hasDecor('board')) {
+    drawQuad3D(ctx, [[-0.44, 1.14, -1.25], [0.60, 1.14, -1.25], [0.60, 0.34, -1.25], [-0.44, 0.34, -1.25]], '#14532d', '#b45309', cam, w, h, list, { text: '2 + 2 = 4', color: 'rgba(255,255,255,0.9)', scale: 0.13 });
+    drawQuad3D(ctx, [[-0.47, 0.34, -1.20], [0.63, 0.34, -1.20], [0.63, 0.29, -1.20], [-0.47, 0.29, -1.20]], '#92400e', '#451a03', cam, w, h, list);
+    drawQuad3D(ctx, [[0.34, 0.38, -1.19], [0.48, 0.38, -1.19], [0.48, 0.34, -1.19], [0.34, 0.34, -1.19]], '#fde047', '#ca8a04', cam, w, h, list);
+  }
+
+  // 2. ЦЕНТРАЛЬНЫЙ КОВРИК ПОД МУРЗИКОМ (x: 0, z: 0.12)
+  if (hasDecor('rug')) {
+    drawSphere3D(ctx, 0, -0.648, 0.12, 1.05, 0.022, 0.85, '#dc2626', cam, w, h, list);
+    drawSphere3D(ctx, 0, -0.642, 0.12, 0.80, 0.022, 0.64, '#fbbf24', cam, w, h, list);
+    drawSphere3D(ctx, 0, -0.636, 0.12, 0.54, 0.022, 0.42, '#38bdf8', cam, w, h, list);
+  }
+
+  // 3. ТОРШЕР С ТЁПЛЫМ СВЕТОМ (задний левый угол: x = -1.42, z = -1.04)
+  if (hasDecor('lamp')) {
+    drawSphere3D(ctx, -1.42, -0.63, -1.04, 0.15, 0.035, 0.15, '#78350f', cam, w, h, list);
+    drawQuad3D(ctx, [[-1.44, 0.72, -1.04], [-1.40, 0.72, -1.04], [-1.40, -0.63, -1.04], [-1.44, -0.63, -1.04]], '#b45309', null, cam, w, h, list);
+    drawSphere3D(ctx, -1.42, 0.78, -1.04, 0.28, 0.22, 0.28, 'rgba(253,224,71,0.28)', cam, w, h, list, false);
+    drawQuad3D(ctx, [[-1.54, 0.90, -1.04], [-1.30, 0.90, -1.04], [-1.24, 0.66, -1.04], [-1.60, 0.66, -1.04]], '#fde047', '#f59e0b', cam, w, h, list);
+  }
+
+  // 4. КНИЖНЫЙ ШКАФ (задний правый угол: x = 1.38, z = -1.04)
+  if (hasDecor('bookshelf')) {
+    drawBox3D(ctx, 1.38, 0.08, -1.04, 0.46, 1.44, 0.28, { front: '#78350f', top: '#92400e', side: '#5c280a' }, '#451a03', cam, w, h, list);
+    const bookColors = ['#ef4444', '#38bdf8', '#22c55e', '#fbbf24', '#a855f7'];
+    for (let row = 0; row < 3; row++) {
+      const sy = 0.50 - row * 0.36;
+      drawQuad3D(ctx, [[1.18, sy - 0.12, -0.89], [1.58, sy - 0.12, -0.89], [1.58, sy - 0.15, -0.89], [1.18, sy - 0.15, -0.89]], '#451a03', null, cam, w, h, list);
+      for (let b = 0; b < 4; b++) {
+        const bx = 1.21 + b * 0.09;
+        drawQuad3D(ctx, [[bx, sy + 0.10, -0.89], [bx + 0.075, sy + 0.10, -0.89], [bx + 0.075, sy - 0.12, -0.89], [bx, sy - 0.12, -0.89]], bookColors[(b + row) % bookColors.length], '#0f172a', cam, w, h, list);
+      }
+    }
+  }
+
+  // 5. КОГТЕТОЧКА-БАШНЯ (левая зона у стены: x = -1.34, z = -0.46)
+  if (hasDecor('scratcher')) {
+    drawBox3D(ctx, -1.34, -0.48, -0.46, 0.34, 0.32, 0.32, { front: '#92400e', top: '#b45309', side: '#78350f' }, '#451a03', cam, w, h, list);
+    drawSphere3D(ctx, -1.34, -0.48, -0.29, 0.09, 0.10, 0.02, '#1e293b', cam, w, h, list, false);
+    drawQuad3D(ctx, [[-1.38, 0.18, -0.46], [-1.30, 0.18, -0.46], [-1.30, -0.32, -0.46], [-1.38, -0.32, -0.46]], '#e7e5e4', '#a8a29e', cam, w, h, list);
+    drawBox3D(ctx, -1.34, 0.20, -0.46, 0.32, 0.06, 0.30, { front: '#f59e0b', top: '#fbbf24', side: '#d97706' }, '#92400e', cam, w, h, list);
+    const swing = Math.sin(t * 3.5) * 0.06;
+    drawQuad3D(ctx, [[-1.22, 0.17, -0.38], [-1.22 + swing, 0.01, -0.38]], null, '#ffffff', cam, w, h, list);
+    drawSphere3D(ctx, -1.22 + swing, -0.01, -0.38, 0.042, 0.042, 0.042, '#ec4899', cam, w, h, list);
+  }
+
+  // 6. КОМПЬЮТЕРНЫЙ СТОЛ С МОНИТОРОМ (правая зона у стены: x = 1.32, z = -0.48)
+  if (hasDecor('tv')) {
+    drawBox3D(ctx, 1.32, -0.48, -0.48, 0.44, 0.34, 0.30, { front: '#334155', top: '#475569', side: '#1e293b' }, '#0f172a', cam, w, h, list);
+    drawQuad3D(ctx, [[1.30, -0.20, -0.48], [1.34, -0.20, -0.48], [1.34, -0.31, -0.48], [1.30, -0.31, -0.48]], '#64748b', null, cam, w, h, list);
+    drawBox3D(ctx, 1.32, -0.04, -0.48, 0.46, 0.28, 0.05, { front: '#0284c7', top: '#1e293b', side: '#0f172a' }, '#38bdf8', cam, w, h, list, { text: '5 × 5', color: '#fef08a', scale: 0.24 });
+  }
+
+  // 7. АКВАРИУМ С ЗОЛОТОЙ РЫБКОЙ (левая средняя зона: x = -1.22, z = 0.04)
+  if (hasDecor('aquarium')) {
+    drawBox3D(ctx, -1.22, -0.50, 0.04, 0.42, 0.28, 0.28, { front: '#334155', top: '#475569', side: '#1e293b' }, '#0f172a', cam, w, h, list);
+    drawBox3D(ctx, -1.22, -0.20, 0.04, 0.40, 0.30, 0.24, { front: 'rgba(56,189,248,0.46)', top: 'rgba(186,230,253,0.6)', side: 'rgba(14,165,233,0.4)' }, '#e0f2fe', cam, w, h, list);
+    const fx = -1.22 + Math.sin(t * 2.2) * 0.11;
+    const fy = -0.20 + Math.cos(t * 3.0) * 0.03;
+    drawSphere3D(ctx, fx, fy, 0.07, 0.055, 0.032, 0.025, '#f97316', cam, w, h, list);
+    drawSphere3D(ctx, fx + 0.02, fy + 0.05 + (t % 1) * 0.09, 0.07, 0.012, 0.012, 0.012, '#ffffff', cam, w, h, list, false);
+  }
+
+  // 8. СТОЛИК И ВРАЩАЮЩИЙСЯ 3D-ГЛОБУС (правая средняя зона: x = 1.22, z = 0.02)
+  if (hasDecor('globe')) {
+    drawBox3D(ctx, 1.22, -0.48, 0.02, 0.38, 0.34, 0.34, { front: '#92400e', top: '#b45309', side: '#78350f' }, '#451a03', cam, w, h, list);
+    drawSphere3D(ctx, 1.22, -0.29, 0.02, 0.08, 0.025, 0.08, '#fbbf24', cam, w, h, list);
+    drawSphere3D(ctx, 1.22, -0.13, 0.02, 0.14, 0.14, 0.14, '#2563eb', cam, w, h, list);
+    const gx = 1.22 + Math.sin(t * 1.8) * 0.065;
+    drawSphere3D(ctx, gx, -0.10, 0.14, 0.05, 0.04, 0.02, '#22c55e', cam, w, h, list, false);
+    drawSphere3D(ctx, 1.22 - Math.sin(t * 1.8) * 0.055, -0.16, 0.13, 0.04, 0.035, 0.02, '#4ade80', cam, w, h, list, false);
+  }
+
+  // 9. МЯГКИЙ ПУФИК-ЛЕЖАНКА (передний левый угол: x = -0.98, z = 0.48)
+  if (hasDecor('pouf')) {
+    drawSphere3D(ctx, -0.98, -0.45, 0.48, 0.25, 0.19, 0.23, '#ec4899', cam, w, h, list);
+    drawSphere3D(ctx, -0.98, -0.28, 0.37, 0.23, 0.21, 0.10, '#db2777', cam, w, h, list);
+    drawSphere3D(ctx, -0.98, -0.37, 0.51, 0.15, 0.06, 0.14, '#fbcfe8', cam, w, h, list);
+  }
+
+  // 10. СУНДУК С ИГРУШКАМИ (передняя правая зона: x = 0.78, z = 0.48 — далеко от цветка на x = 1.32!)
+  if (hasDecor('chest')) {
+    drawBox3D(ctx, 0.78, -0.49, 0.48, 0.38, 0.30, 0.26, { front: '#92400e', top: '#d97706', side: '#78350f' }, '#451a03', cam, w, h, list);
+    drawSphere3D(ctx, 0.78, -0.45, 0.62, 0.038, 0.042, 0.02, '#fbbf24', cam, w, h, list);
+  }
+
+  // 11. КОМНАТНЫЙ ЦВЕТОК В ГОРШКЕ (крайний передний правый угол: x = 1.32, z = 0.48)
+  if (hasDecor('plant')) {
+    drawSphere3D(ctx, 1.32, -0.54, 0.48, 0.13, 0.12, 0.13, '#ea580c', cam, w, h, list);
+    drawSphere3D(ctx, 1.32, -0.43, 0.48, 0.14, 0.035, 0.14, '#9a3412', cam, w, h, list);
+    drawSphere3D(ctx, 1.32, -0.30, 0.48, 0.16, 0.14, 0.16, '#16a34a', cam, w, h, list);
+    drawSphere3D(ctx, 1.23, -0.26, 0.51, 0.10, 0.09, 0.10, '#22c55e', cam, w, h, list);
+    drawSphere3D(ctx, 1.41, -0.28, 0.46, 0.10, 0.09, 0.10, '#15803d', cam, w, h, list);
+  }
+
+  // 12. СВЕТЯЩАЯСЯ ГИРЛЯНДА (вдоль верхнего края задней стены)
+  if (hasDecor('garland')) {
+    const bulbCols = ['#ef4444', '#fbbf24', '#22c55e', '#38bdf8', '#e879f9'];
+    for (let i = 0; i < 13; i++) {
+      const gx = -1.32 + i * 0.22;
+      const gy = 1.34 - Math.sin((i / 12) * Math.PI) * 0.09;
+      const col = bulbCols[(i + Math.floor(t * 3)) % bulbCols.length];
+      drawSphere3D(ctx, gx, gy, -1.23, 0.032, 0.04, 0.02, col, cam, w, h, list, false);
+    }
+  }
+}
+
+// ==================== ОБЪЁМНЫЕ 6-ГРАННЫЕ 3D-КУБЫ СО ЗНАКАМИ НА ГЛАВНОЙ ====================
+function buildOrbitingMathCubes(ctx, t, cam, w, h, list) {
+  const cubes = [
+    { sym: '+', front: '#f59e0b', top: '#fde68a', side: '#b45309' },
+    { sym: '−', front: '#38bdf8', top: '#bae6fd', side: '#0369a1' },
+    { sym: '×', front: '#22c55e', top: '#bbf7d0', side: '#15803d' },
+    { sym: '÷', front: '#a855f7', top: '#e9d5ff', side: '#6b21a8' },
+    { sym: '=', front: '#f43f5e', top: '#fecdd3', side: '#be123c' },
+    { sym: '?', front: '#eab308', top: '#fef08a', side: '#a16207' }
+  ];
+
+  cubes.forEach((c, i) => {
+    const orbitAng = t * 0.9 + (i * Math.PI * 2) / cubes.length;
+    const cx = Math.cos(orbitAng) * 1.22;
+    const cz = Math.sin(orbitAng) * 0.95;
+    const cy = 0.08 + Math.sin(t * 2.4 + i * 1.1) * 0.16;
+
+    const spinY = t * 1.85 + i;
+    const spinX = Math.sin(t * 1.5 + i) * 0.45;
+    const s = 0.145;
+
+    const localVerts = [
+      [-s, -s, -s], [ s, -s, -s], [ s,  s, -s], [-s,  s, -s],
+      [-s, -s,  s], [ s, -s,  s], [ s,  s,  s], [-s,  s,  s]
+    ];
+
+    const cyR = Math.cos(spinY), syR = Math.sin(spinY);
+    const cxR = Math.cos(spinX), sxR = Math.sin(spinX);
+
+    const worldVerts = localVerts.map(([lx, ly, lz]) => {
+      const y1 = ly * cxR - lz * sxR;
+      const z1 = ly * sxR + lz * cxR;
+      const x2 = lx * cyR + z1 * syR;
+      const z2 = -lx * syR + z1 * cyR;
+      return [cx + x2, cy + y1, cz + z2];
+    });
+
+    const faces = [
+      { idx: [4, 5, 6, 7], col: c.front, hasSym: true },
+      { idx: [1, 0, 3, 2], col: c.front, hasSym: true },
+      { idx: [7, 6, 2, 3], col: c.top,   hasSym: false },
+      { idx: [0, 1, 5, 4], col: c.side,  hasSym: false },
+      { idx: [5, 1, 2, 6], col: c.side,  hasSym: true },
+      { idx: [0, 4, 7, 3], col: c.side,  hasSym: true }
+    ];
+
+    faces.forEach(f => {
+      const pts = f.idx.map(k => worldVerts[k]);
+      const p0 = project3D(pts[0][0], pts[0][1], pts[0][2], cam, w, h);
+      const p1 = project3D(pts[1][0], pts[1][1], pts[1][2], cam, w, h);
+      const p2 = project3D(pts[2][0], pts[2][1], pts[2][2], cam, w, h);
+      if (!p0 || !p1 || !p2) return;
+      const cross = (p1.sx - p0.sx) * (p2.sy - p0.sy) - (p1.sy - p0.sy) * (p2.sx - p0.sx);
+      if (cross < 0) {
+        drawQuad3D(
+          ctx,
+          pts,
+          f.col,
+          '#ffffff',
+          cam,
+          w,
+          h,
+          list,
+          f.hasSym ? { text: c.sym, color: '#0f172a', scale: 0.65 } : null
+        );
+      }
+    });
+  });
+}
+
+// ==================== ЦИКЛ ОТРИСОВКИ ====================
+const homeCanvas = document.getElementById('homeCanvas');
+const roomCanvas = document.getElementById('roomCanvas');
+bindCanvasDrag(roomCanvas);
+
+let lastTime = performance.now();
+
+function renderLoop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+  const t = now / 1000;
+
+  if (!dragState) {
+    roomCam.yaw += (roomCam.targetYaw - roomCam.yaw) * Math.min(1, dt * 6);
+    roomCam.dist += (roomCam.targetDist - roomCam.dist) * Math.min(1, dt * 6);
+  }
+
+  if (state.actionAnim) {
+    state.actionAnim.timer += dt;
+    if (state.actionAnim.timer >= state.actionAnim.duration) {
+      state.actionAnim = null;
+    }
+  }
+
+  // Главный экран
+  if (document.getElementById('screen-home').classList.contains('active')) {
+    const rect = homeCanvas.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      homeCanvas.width = rect.width * window.devicePixelRatio;
+      homeCanvas.height = rect.height * window.devicePixelRatio;
+      const ctx = homeCanvas.getContext('2d');
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+      const list = [];
+      const homeCam = { yaw: 0, pitch: 0.10, dist: 3.1 };
+      buildMurzikPrimitives(ctx, t, homeCam, rect.width, rect.height, list, false);
+      buildOrbitingMathCubes(ctx, t, homeCam, rect.width, rect.height, list);
+      list.sort((a, b) => b.depth - a.depth);
+      list.forEach(item => item.draw());
+    }
+  }
+
+  // Домик котика
+  if (document.getElementById('screen-room').classList.contains('active')) {
+    const rect = roomCanvas.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      roomCanvas.width = rect.width * window.devicePixelRatio;
+      roomCanvas.height = rect.height * window.devicePixelRatio;
+      const ctx = roomCanvas.getContext('2d');
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+      const list = [];
+      buildRoomEnvironment(ctx, t, roomCam, rect.width, rect.height, list);
+      buildMurzikPrimitives(ctx, t, roomCam, rect.width, rect.height, list, true);
+      list.sort((a, b) => b.depth - a.depth);
+      list.forEach(item => item.draw());
+
+      // Крошки и брызги при еде/питье
+      if (state.actionAnim) {
+        const p = project3D(0, -0.45, 0.56, roomCam, rect.width, rect.height);
+        if (p) {
+          for (let i = 0; i < 6; i++) {
+            const ang = t * 8 + i * 1.1;
+            const r = 12 + (i % 3) * 9;
+            ctx.fillStyle = state.actionAnim.kind === 'eat' ? '#fbbf24' : '#7dd3fc';
+            ctx.beginPath();
+            ctx.arc(p.sx + Math.cos(ang) * r, p.sy - Math.abs(Math.sin(ang)) * r * 0.7, 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+    }
+  }
+
+  requestAnimationFrame(renderLoop);
+}
+
+// Инициализация
+updateTopStats();
+renderRoomThemes();
+renderTopics();
+renderExams();
+requestAnimationFrame(renderLoop);
+</script>
+</body>
+</html>
