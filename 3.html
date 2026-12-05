@@ -1,0 +1,2933 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>КотоМатика 3D — Академия Мурзика (1–4 класс)</title>
+<style>
+  :root {
+    --bg-main: #090e24;
+    --bg-card: #131b3a;
+    --bg-card-soft: #1b2752;
+    --bg-input: #0c122b;
+    --border-soft: rgba(255, 255, 255, 0.14);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --cyan: #00e5ff;
+    --purple: #a855f7;
+    --pink: #ff2e93;
+    --green: #00e676;
+    --amber: #ffb703;
+    --red: #ff5252;
+    --shadow-3d: 0 12px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    --radius-xl: 24px;
+    --radius-lg: 18px;
+    --radius-md: 12px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background:
+      radial-gradient(circle at 14% 16%, rgba(168, 85, 247, 0.2) 0%, transparent 42%),
+      radial-gradient(circle at 86% 80%, rgba(0, 229, 255, 0.16) 0%, transparent 45%),
+      var(--bg-main);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.45;
+  }
+
+  /* ШАПКА САЙТА */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 45;
+    background: rgba(9, 14, 36, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border-soft);
+    padding: 10px 16px;
+  }
+
+  .header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-main);
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 0;
+    text-align: left;
+    font-family: inherit;
+  }
+
+  .brand-logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--cyan), var(--purple));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 4px 14px rgba(0, 229, 255, 0.35);
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-weight: 900;
+    font-size: 17px;
+    letter-spacing: -0.3px;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .header-stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .pill-stat {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 14px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+
+  .pill-stars {
+    border-color: rgba(255, 183, 3, 0.55);
+    color: var(--amber);
+  }
+
+  /* КНОПКИ */
+  .btn {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 800;
+    border-radius: var(--radius-md);
+    transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    user-select: none;
+    color: var(--text-main);
+  }
+
+  .btn:active {
+    transform: scale(0.96);
+  }
+
+  .btn-icon {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .btn-icon:hover {
+    background: var(--bg-card-soft);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--cyan), #38bdf8);
+    color: #061024;
+    padding: 12px 18px;
+    font-size: 14px;
+    box-shadow: 0 6px 18px rgba(0, 229, 255, 0.3);
+  }
+
+  .btn-purple {
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    color: #fff;
+    padding: 12px 18px;
+    font-size: 14px;
+    box-shadow: 0 6px 18px rgba(168, 85, 247, 0.35);
+  }
+
+  .btn-green {
+    background: linear-gradient(135deg, var(--green), #10b981);
+    color: #051b11;
+    padding: 13px 20px;
+    font-size: 15px;
+    box-shadow: 0 6px 18px rgba(0, 230, 118, 0.32);
+  }
+
+  .btn-amber {
+    background: linear-gradient(135deg, var(--amber), #f97316);
+    color: #1c0f00;
+    padding: 13px 20px;
+    font-size: 15px;
+    box-shadow: 0 6px 18px rgba(255, 183, 3, 0.35);
+  }
+
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  /* ГЛАВНЫЙ ЭКРАН: 3D-ВИТРИНА КОТА МУРЗИКА */
+  .hero-showcase {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-3d);
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .canvas-box {
+    position: relative;
+    width: 100%;
+    height: 410px;
+    min-height: 340px;
+    background: radial-gradient(circle at 50% 42%, #1d2b64 0%, #090e24 85%);
+  }
+
+  @media (max-width: 600px) {
+    .canvas-box {
+      height: 350px;
+    }
+  }
+
+  #mainCatCanvas, #customCatCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  #mainCatCanvas:active, #customCatCanvas:active {
+    cursor: grabbing;
+  }
+
+  .canvas-top-hint {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+    flex-wrap: wrap;
+  }
+
+  .badge-glass {
+    background: rgba(9, 14, 36, 0.82);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(0, 229, 255, 0.38);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #cffafe;
+  }
+
+  .cat-speech {
+    position: absolute;
+    bottom: 58px;
+    left: 14px;
+    right: 14px;
+    max-width: 680px;
+    margin: 0 auto;
+    background: rgba(12, 18, 43, 0.92);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(168, 85, 247, 0.52);
+    border-radius: 16px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #f1f5f9;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .canvas-controls {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* ПАНЕЛЬ ПЕРЕХОДА В ПРИМЕРОЧНУЮ */
+  .wardrobe-launch-bar {
+    padding: 16px 18px;
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.22), rgba(0, 229, 255, 0.16));
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .wardrobe-launch-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .wardrobe-launch-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--amber), var(--pink));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+    box-shadow: 0 6px 16px rgba(255, 46, 147, 0.35);
+  }
+
+  .btn-open-wardrobe {
+    background: linear-gradient(135deg, #ffb703, #ff2e93);
+    color: #ffffff;
+    padding: 14px 22px;
+    font-size: 15px;
+    border-radius: 16px;
+    box-shadow: 0 8px 22px rgba(255, 46, 147, 0.4);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  }
+
+  @media (max-width: 680px) {
+    .btn-open-wardrobe {
+      width: 100%;
+    }
+  }
+
+  /* ОТДЕЛЬНОЕ ОКНО ПРИМЕРОЧНОЙ У ШКОЛЬНОЙ ДОСКИ */
+  .custom-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-xl);
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-3d);
+  }
+
+  .custom-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .custom-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .chalkboard-stage {
+    position: relative;
+    width: 100%;
+    height: 460px;
+    min-height: 360px;
+    background: radial-gradient(circle at 50% 45%, #1e3a2f 0%, #0d1726 90%);
+  }
+
+  @media (max-width: 600px) {
+    .chalkboard-stage {
+      height: 390px;
+    }
+  }
+
+  .wardrobe-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-xl);
+    padding: 18px;
+    box-shadow: var(--shadow-3d);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .mood-bars {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .meter-box {
+    background: var(--bg-input);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 8px 10px;
+  }
+
+  .meter-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+
+  .meter-track {
+    height: 7px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .meter-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.4s ease;
+  }
+
+  .wardrobe-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    background: var(--bg-input);
+    padding: 5px;
+    border-radius: 14px;
+    border: 1px solid var(--border-soft);
+  }
+
+  .w-tab {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 11.5px;
+    padding: 8px 4px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    line-height: 1.25;
+  }
+
+  .w-tab.active {
+    background: var(--bg-card-soft);
+    color: var(--cyan);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  }
+
+  .wardrobe-items {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    max-height: 310px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .shop-item {
+    background: var(--bg-input);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.12s ease;
+    text-align: left;
+    color: var(--text-main);
+  }
+
+  .shop-item:hover {
+    border-color: rgba(0, 229, 255, 0.5);
+  }
+
+  .shop-item.equipped {
+    border-color: var(--cyan);
+    background: rgba(0, 229, 255, 0.12);
+  }
+
+  .shop-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .shop-emoji {
+    font-size: 22px;
+  }
+
+  .shop-tag {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .tag-free {
+    background: rgba(0, 230, 118, 0.18);
+    color: var(--green);
+  }
+
+  .tag-owned {
+    background: rgba(0, 229, 255, 0.18);
+    color: var(--cyan);
+  }
+
+  .tag-price {
+    background: rgba(255, 183, 3, 0.2);
+    color: var(--amber);
+  }
+
+  .shop-name {
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .shop-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* СЕКЦИИ ГЛАВНОГО МЕНЮ */
+  .section-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-xl);
+    padding: 20px;
+    box-shadow: var(--shadow-3d);
+    margin-bottom: 20px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .section-head h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 900;
+  }
+
+  .daily-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  @media (max-width: 780px) {
+    .daily-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .daily-card {
+    background: var(--bg-input);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .daily-card.done {
+    border-color: rgba(0, 230, 118, 0.45);
+    background: rgba(0, 230, 118, 0.07);
+  }
+
+  .grades-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  @media (max-width: 820px) {
+    .grades-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 460px) {
+    .grades-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .grade-card {
+    background: var(--bg-input);
+    border: 2px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    padding: 15px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.16s ease;
+    color: var(--text-main);
+  }
+
+  .grade-card:hover {
+    border-color: rgba(0, 229, 255, 0.45);
+    transform: translateY(-2px);
+  }
+
+  .grade-card.active {
+    border-color: var(--cyan);
+    background: linear-gradient(160deg, rgba(0, 229, 255, 0.14), rgba(168, 85, 247, 0.12));
+    box-shadow: 0 0 22px rgba(0, 229, 255, 0.22);
+  }
+
+  .topics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+
+  @media (max-width: 740px) {
+    .topics-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .topic-card {
+    background: var(--bg-input);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .topic-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .btn-mini {
+    padding: 10px 6px;
+    font-size: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-soft);
+    background: var(--bg-card-soft);
+  }
+
+  .btn-mini.lesson { border-color: rgba(168, 85, 247, 0.5); color: #e9d5ff; }
+  .btn-mini.practice { border-color: rgba(0, 229, 255, 0.5); color: #cffafe; }
+  .btn-mini.test { border-color: rgba(0, 230, 118, 0.5); color: #bbf7d0; }
+
+  /* РАБОЧАЯ ЗОНА УРОКА / ТРЕНИРОВКИ / КОНТРОЛЬНОЙ */
+  .workspace {
+    background: var(--bg-card);
+    border: 2px solid rgba(0, 229, 255, 0.45);
+    border-radius: var(--radius-xl);
+    padding: 20px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+    margin-bottom: 28px;
+  }
+
+  .ws-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .stage-pills {
+    display: flex;
+    gap: 6px;
+    background: var(--bg-input);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border-soft);
+  }
+
+  .stage-pill {
+    padding: 7px 12px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-weight: 800;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .stage-pill.active {
+    background: var(--cyan);
+    color: #061024;
+  }
+
+  .lesson-board {
+    background: var(--bg-input);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    padding: 22px 16px;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 14px;
+  }
+
+  .ten-block {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 6px;
+    background: rgba(0, 229, 255, 0.16);
+    border: 1px solid var(--cyan);
+    margin: 2px;
+  }
+
+  .ten-block.crossed {
+    opacity: 0.28;
+    border-color: var(--pink);
+    transform: rotate(-6deg) scale(0.9);
+  }
+
+  .unit-dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    background: var(--amber);
+    margin: 2px;
+  }
+
+  .numpad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    max-width: 340px;
+    margin: 14px auto 0;
+  }
+
+  .numpad button {
+    padding: 14px;
+    font-size: 20px;
+    font-weight: 900;
+    border-radius: 14px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-soft);
+    color: var(--text-main);
+    cursor: pointer;
+  }
+
+  .numpad button:active {
+    transform: scale(0.94);
+    background: var(--bg-card-soft);
+  }
+
+  .exam-item {
+    background: var(--bg-input);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .exam-input, .exam-select {
+    background: var(--bg-card);
+    border: 2px solid rgba(0, 229, 255, 0.5);
+    border-radius: 12px;
+    color: var(--cyan);
+    font-size: 18px;
+    font-weight: 900;
+    padding: 10px 14px;
+    text-align: center;
+    min-width: 100px;
+  }
+
+  .exam-input:focus, .exam-select:focus {
+    outline: none;
+    border-color: var(--amber);
+  }
+
+  /* МОДАЛЬНОЕ ОКНО ДНЕВНИКА */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 8, 20, 0.85);
+    backdrop-filter: blur(8px);
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-xl);
+    max-width: 540px;
+    width: 100%;
+    padding: 20px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .toast-msg {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg-card-soft);
+    border: 1px solid var(--cyan);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+    z-index: 80;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    text-align: center;
+    max-width: 92vw;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <button type="button" class="brand" onclick="app.showMainScreen()">
+      <div class="brand-logo">🐱</div>
+      <div>
+        <div class="brand-title">КотоМатика 3D</div>
+        <div class="brand-sub">Академия Мурзика • 1–4 классы</div>
+      </div>
+    </button>
+
+    <div class="header-stats">
+      <div class="pill-stat pill-stars" title="Твои звёзды для покупок Мурзику">
+        <span>⭐</span>
+        <span id="uiStars">0</span>
+      </div>
+      <div class="pill-stat" title="Ежедневные задания">
+        <span>📅</span>
+        <span id="uiDailyBadge">0/3</span>
+      </div>
+      <button type="button" class="btn btn-icon" onclick="app.openDiary()">📓 Дневник</button>
+      <button type="button" class="btn btn-icon" id="btnSoundToggle" onclick="app.toggleSound()">🔊</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ========================================================================
+       ЭКРАН 1: ГЛАВНОЕ МЕНЮ (3D-МУРЗИК + ПЕРЕХОД В ПРИМЕРОЧНУЮ + УЧЁБА 1–4 КЛАСС)
+  ======================================================================== -->
+  <div id="screenMain">
+
+    <!-- 3D-сцена с крутящимся котиком Мурзиком и цифрами -->
+    <section class="hero-showcase">
+      <div class="canvas-box">
+        <canvas id="mainCatCanvas"></canvas>
+
+        <div class="canvas-top-hint">
+          <span class="badge-glass">🔄 Покрути Мурзика мышкой или пальцем</span>
+          <span class="badge-glass" id="uiCatRankBadge">🎓 Ученик Академии</span>
+        </div>
+
+        <div class="cat-speech">
+          <span style="font-size:22px;">🐱</span>
+          <div id="catSpeechMain">Мяу! Привет! Я Профессор Мурзик! Нажимай на летающие 3D-знаки, решай задачки и загляни в примерочную у школьной доски!</div>
+        </div>
+
+        <div class="canvas-controls">
+          <button type="button" class="btn btn-purple" style="padding:8px 14px; font-size:12px;" onclick="mainCat3D.spin360()">🔄 Покрутить котика</button>
+          <button type="button" class="btn btn-icon" style="padding:8px 12px; font-size:12px;" onclick="mainCat3D.cycleSymbol()">🔢 Знаки: <span id="uiSymbolMode">Все (+ − × ÷)</span></button>
+        </div>
+      </div>
+
+      <!-- ОТДЕЛЬНАЯ КНОПКА ПЕРЕХОДА В ПРИМЕРОЧНУЮ -->
+      <div class="wardrobe-launch-bar">
+        <div class="wardrobe-launch-info">
+          <div class="wardrobe-launch-icon">👕</div>
+          <div>
+            <div style="font-size:16px; font-weight:900;">Примерочная котика и комната</div>
+            <div style="font-size:12px; color:#cbd5e1;">Бесплатные шапочки и окрас + наряды, вкусняшки и мебель за звёзды ⭐</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-open-wardrobe" onclick="app.showCustomScreen()">
+          <span>👕 Примерочная котика и комната</span>
+          <span>➔</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ЕЖЕДНЕВНЫЕ ЗАДАНИЯ -->
+    <section class="section-box">
+      <div class="section-head">
+        <div>
+          <h2>📅 Ежедневные задания от Мурзика</h2>
+          <div style="font-size:13px; color:var(--text-muted);">Выполняй задания каждый день и копи звёзды на пиццу и новые костюмы для котика!</div>
+        </div>
+        <span class="badge-glass" style="border-color:rgba(255,183,3,0.45); color:var(--amber);">Бонус каждый день</span>
+      </div>
+      <div class="daily-grid" id="dailyQuestsGrid"></div>
+    </section>
+
+    <!-- ВЫБОР КЛАССА (1, 2, 3 И СЛОЖНЫЙ 4 КЛАСС) -->
+    <section class="section-box">
+      <div class="section-head">
+        <div>
+          <h2>🎒 Выбери класс (1–4 класс начальной школы)</h2>
+          <div style="font-size:13px; color:var(--text-muted);">Сначала выбери свой класс, затем открой обучающий урок, тренировку или контрольную работу.</div>
+        </div>
+      </div>
+
+      <div class="grades-grid" id="gradesGrid">
+        <button type="button" class="grade-card" data-grade="1" onclick="app.selectGrade(1)">
+          <div style="font-size:24px; margin-bottom:6px;">🌱</div>
+          <div style="font-size:18px; font-weight:900;">1 класс</div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">Счёт до 20, переход через 10, сравнение чисел и простые задачи.</div>
+        </button>
+
+        <button type="button" class="grade-card active" data-grade="2" onclick="app.selectGrade(2)">
+          <div style="font-size:24px; margin-bottom:6px;">🚀</div>
+          <div style="font-size:18px; font-weight:900; color:var(--cyan);">2 класс</div>
+          <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">Счёт до 100 (73−50), скобки, периметр, равенства и задачи в 2 действия.</div>
+        </button>
+
+        <button type="button" class="grade-card" data-grade="3" onclick="app.selectGrade(3)">
+          <div style="font-size:24px; margin-bottom:6px;">⚡</div>
+          <div style="font-size:18px; font-weight:900;">3 класс</div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">Таблица умножения и деления, внетабличный счёт, площадь и порядок действий.</div>
+        </button>
+
+        <button type="button" class="grade-card" data-grade="4" onclick="app.selectGrade(4)">
+          <div style="font-size:24px; margin-bottom:6px;">🌌</div>
+          <div style="font-size:18px; font-weight:900; color:#e9d5ff;">4 класс (Сложный)</div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">Многозначные числа, дроби и доли, сложные уравнения и скорость S = v × t.</div>
+        </button>
+      </div>
+
+      <!-- Баннер контрольной работы -->
+      <div style="margin-top:16px; background:linear-gradient(135deg, rgba(255,183,3,0.14), rgba(168,85,247,0.14)); border:1px solid rgba(255,183,3,0.45); border-radius:18px; padding:16px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
+        <div>
+          <div style="font-size:12px; font-weight:800; color:var(--amber); text-transform:uppercase;">📝 Контрольная работа с оценкой</div>
+          <div id="examBannerTitle" style="font-size:17px; font-weight:900; margin-top:2px;">Итоговая контрольная за 2 класс (5 заданий + оценка)</div>
+          <div style="font-size:13px; color:#cbd5e1; margin-top:2px;">Похожие задания как в школе, но каждый раз с новыми числами! Мурзик поставит оценку и подарит звёзды.</div>
+        </div>
+        <button type="button" class="btn btn-amber" onclick="app.startClassExam()">✍️ Начать контрольную</button>
+      </div>
+    </section>
+
+    <!-- ТЕМЫ ВЫБРАННОГО КЛАССА -->
+    <section class="section-box" id="topicsSection">
+      <div class="section-head">
+        <div>
+          <h2 id="topicsSectionTitle">📚 Темы программы: 2 класс</h2>
+          <div style="font-size:13px; color:var(--text-muted);">Выбери тему: сначала посмотри наглядный <b>Урок</b>, затем закрепи на <b>Тренировке</b> и сдай <b>Тест</b>.</div>
+        </div>
+      </div>
+      <div class="topics-grid" id="topicsGrid"></div>
+    </section>
+
+    <!-- РАБОЧАЯ ЗОНА УРОКА / ТРЕНИРОВКИ / КОНТРОЛЬНОЙ -->
+    <section class="workspace hidden" id="workspace">
+      <div class="ws-header">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button type="button" class="btn btn-icon" onclick="app.closeWorkspace()">← К темам</button>
+          <div>
+            <div id="wsSubtitle" style="font-size:11px; font-weight:800; color:var(--cyan); text-transform:uppercase;">Обучение</div>
+            <div id="wsTitle" style="font-size:17px; font-weight:900;">Название темы</div>
+          </div>
+        </div>
+
+        <div class="stage-pills" id="wsStagePills">
+          <button type="button" class="stage-pill active" data-stage="lesson" onclick="app.switchStage('lesson')">1. Урок</button>
+          <button type="button" class="stage-pill" data-stage="practice" onclick="app.switchStage('practice')">2. Тренировка</button>
+          <button type="button" class="stage-pill" data-stage="test" onclick="app.switchStage('test')">3. Проверка</button>
+        </div>
+      </div>
+
+      <!-- ЭТАП 1: ПОШАГОВЫЙ УРОК -->
+      <div id="stageLesson" class="hidden">
+        <div style="background:var(--bg-input); border:1px solid rgba(168,85,247,0.45); border-radius:16px; padding:14px; margin-bottom:14px; display:flex; align-items:flex-start; gap:12px;">
+          <div style="font-size:28px;">🐱</div>
+          <div style="flex:1;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:800; color:var(--cyan);">
+              <span>Объясняет Профессор Мурзик</span>
+              <span id="lessonStepCount">Шаг 1 из 3</span>
+            </div>
+            <div id="lessonCatSpeech" style="font-size:15px; margin-top:4px;"></div>
+          </div>
+        </div>
+
+        <div class="lesson-board" id="lessonBoard"></div>
+
+        <div style="display:flex; justify-content:space-between; gap:10px; margin-top:16px; flex-wrap:wrap;">
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-icon" id="btnLessonPrev" onclick="app.lessonPrev()">← Назад</button>
+            <button type="button" class="btn btn-icon" onclick="app.lessonNewExample()">🔄 Другой пример</button>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnLessonNext" onclick="app.lessonNext()">Следующий шаг →</button>
+        </div>
+      </div>
+
+      <!-- ЭТАП 2: ТРЕНИРОВКА -->
+      <div id="stagePractice" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; font-size:13px; font-weight:800;">
+          <span>Решено верно: <span id="pracCorrectStat" style="color:var(--green);">0</span></span>
+          <span style="color:var(--amber);">🔥 Серия подряд: <span id="pracStreakStat">0</span></span>
+        </div>
+
+        <div class="lesson-board">
+          <div id="pracPrompt" style="font-size:15px; color:#cbd5e1; font-weight:700;"></div>
+          <div id="pracExpr" style="font-size:32px; font-weight:900; letter-spacing:1px;"></div>
+          <div id="pracInputWrap"></div>
+
+          <div id="pracFeedback" class="hidden" style="width:100%; max-width:540px; text-align:left; border-radius:16px; padding:14px; margin-top:8px;">
+            <div id="pracFbTitle" style="font-weight:900; font-size:16px;"></div>
+            <div id="pracFbDesc" style="font-size:14px; margin-top:6px; color:#e2e8f0;"></div>
+            <button type="button" class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="app.nextPractice()">Следующий пример ➔</button>
+          </div>
+        </div>
+
+        <div class="numpad" id="pracNumpad">
+          <button type="button" onclick="app.padDigit('1')">1</button>
+          <button type="button" onclick="app.padDigit('2')">2</button>
+          <button type="button" onclick="app.padDigit('3')">3</button>
+          <button type="button" onclick="app.padDigit('4')">4</button>
+          <button type="button" onclick="app.padDigit('5')">5</button>
+          <button type="button" onclick="app.padDigit('6')">6</button>
+          <button type="button" onclick="app.padDigit('7')">7</button>
+          <button type="button" onclick="app.padDigit('8')">8</button>
+          <button type="button" onclick="app.padDigit('9')">9</button>
+          <button type="button" style="color:var(--red);" onclick="app.padBack()">⌫</button>
+          <button type="button" onclick="app.padDigit('0')">0</button>
+          <button type="button" style="background:var(--green); color:#051b11;" onclick="app.checkPractice()">ОК ✓</button>
+        </div>
+      </div>
+
+      <!-- ЭТАП 3: КОНТРОЛЬНАЯ РАБОТА -->
+      <div id="stageTest" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:var(--bg-input); padding:12px 14px; border-radius:14px; border:1px solid rgba(255,183,3,0.35); margin-bottom:14px;">
+          <span style="font-size:13px;">✍️ Заполни все ответы и нажми <b>«Сдать работу»</b>. За отличную оценку Мурзик подарит много звёзд!</span>
+          <button type="button" class="btn btn-icon" onclick="app.buildTest()">🔄 Новые числа</button>
+        </div>
+
+        <div id="testList"></div>
+
+        <div id="testAlert" class="hidden" style="background:rgba(255,82,82,0.18); border:1px solid var(--red); color:#fecaca; padding:10px; border-radius:12px; text-align:center; font-size:13px; font-weight:700; margin-bottom:12px;">
+          Пожалуйста, заполни все пустые окошки перед проверкой!
+        </div>
+
+        <button type="button" class="btn btn-green" style="width:100%;" onclick="app.submitTest()">✅ Сдать работу на проверку</button>
+      </div>
+
+      <!-- ЭТАП 4: РЕЗУЛЬТАТ И ОЦЕНКА -->
+      <div id="stageResult" class="hidden">
+        <div style="background:var(--bg-input); border-radius:20px; padding:24px; text-align:center; border:1px solid var(--border-soft); margin-bottom:18px;">
+          <div style="font-size:12px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Твоя оценка за работу</div>
+          <div id="resGradeNum" style="font-size:64px; font-weight:900; line-height:1.1; margin:8px 0;">5</div>
+          <div id="resVerdict" style="font-size:22px; font-weight:900;">Тема закреплена! 🎉</div>
+          <div id="resSubVerdict" style="font-size:14px; color:#cbd5e1; margin-top:4px;"></div>
+
+          <div style="display:flex; justify-content:center; gap:14px; flex-wrap:wrap; margin-top:16px;">
+            <div class="pill-stat">Верно: <span id="resScoreText" style="color:var(--cyan);">5/5</span></div>
+            <div class="pill-stat pill-stars">Награда: <span id="resStarsText">+25 ⭐</span></div>
+          </div>
+        </div>
+
+        <h3 style="margin:0 0 10px; font-size:16px;">🔍 Разбор каждого задания:</h3>
+        <div id="resBreakdown"></div>
+
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:16px;">
+          <button type="button" class="btn btn-purple" onclick="app.switchStage('lesson')">📖 Повторить урок</button>
+          <button type="button" class="btn btn-primary" onclick="app.switchStage('test')">🔄 Новый вариант</button>
+          <button type="button" class="btn btn-icon" onclick="app.closeWorkspace()">🏠 К темам</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ========================================================================
+       ЭКРАН 2: ОТДЕЛЬНОЕ ОКНО ПРИМЕРОЧНОЙ КОТА НА ФОНЕ 3D-ШКОЛЬНОЙ ДОСКИ
+  ======================================================================== -->
+  <div id="screenCustom" class="hidden">
+    <div class="custom-page-header">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button type="button" class="btn btn-primary" onclick="app.showMainScreen()">← Назад в меню</button>
+        <div>
+          <div style="font-size:18px; font-weight:900;">🏫 Гардероб Мурзика у школьной доски</div>
+          <div style="font-size:12px; color:var(--text-muted);">Выбирай окрас и шапочки бесплатно или покупай наряды, угощения и мебель за звёзды ⭐</div>
+        </div>
+      </div>
+      <div class="pill-stat pill-stars" style="font-size:16px;">
+        <span>Твои звёзды:</span>
+        <span id="uiStarsCustom">0</span>
+        <span>⭐</span>
+      </div>
+    </div>
+
+    <div class="custom-grid">
+      <!-- Левая колонка: 3D Мурзик крупным планом на фоне школьной доски -->
+      <div class="hero-showcase" style="margin-bottom:0;">
+        <div class="chalkboard-stage" id="customStageBox">
+          <canvas id="customCatCanvas"></canvas>
+
+          <div class="canvas-top-hint">
+            <span class="badge-glass">🔄 Покрути Мурзика на 360°</span>
+            <span class="badge-glass" style="border-color:rgba(255,183,3,0.45); color:var(--amber);">3D-Доска с примерами</span>
+          </div>
+
+          <div class="cat-speech">
+            <span style="font-size:22px;">🐱</span>
+            <div id="catSpeechCustom">Мур-р-р! Добро пожаловать в мой класс! Выбери мне окрас и шапочку бесплатно или порадуй пиццей и нарядом!</div>
+          </div>
+
+          <div class="canvas-controls">
+            <button type="button" class="btn btn-purple" style="padding:8px 14px; font-size:12px;" onclick="customCat3D.spin360()">🔄 Покрутить котика</button>
+            <button type="button" class="btn btn-icon" style="padding:8px 12px; font-size:12px;" id="btnCustomAutoSpin" onclick="customCat3D.toggleAutoSpin()">Авто-поворот: ВКЛ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Правая колонка: 4 вкладки примерочной и магазина -->
+      <div class="wardrobe-panel">
+        <div class="mood-bars">
+          <div class="meter-box">
+            <div class="meter-label"><span>🍕 Сытость котика</span><span id="uiHungerVal">75%</span></div>
+            <div class="meter-track"><div class="meter-fill" id="uiHungerBar" style="width:75%; background:var(--amber);"></div></div>
+          </div>
+          <div class="meter-box">
+            <div class="meter-label"><span>💖 Радость котика</span><span id="uiHappyVal">85%</span></div>
+            <div class="meter-track"><div class="meter-fill" id="uiHappyBar" style="width:85%; background:var(--pink);"></div></div>
+          </div>
+        </div>
+
+        <div class="wardrobe-tabs">
+          <button type="button" class="w-tab active" data-wtab="free" onclick="app.setWardrobeTab('free')">🎩 Окрас и шапки</button>
+          <button type="button" class="w-tab" data-wtab="clothes" onclick="app.setWardrobeTab('clothes')">👕 Наряды</button>
+          <button type="button" class="w-tab" data-wtab="food" onclick="app.setWardrobeTab('food')">🍕 Угощения</button>
+          <button type="button" class="w-tab" data-wtab="room" onclick="app.setWardrobeTab('room')">🏫 Комната</button>
+        </div>
+
+        <div class="wardrobe-items" id="wardrobeGrid"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: ДНЕВНИК ОЦЕНОК -->
+<div class="modal-backdrop hidden" id="diaryModal">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-soft); padding-bottom:10px;">
+      <h3 style="margin:0; font-size:18px; font-weight:900;">📓 Дневник оценок Мурзика</h3>
+      <button type="button" class="btn btn-icon" onclick="app.closeDiary()">✕</button>
+    </div>
+    <div id="diaryList" style="overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:8px;"></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border-soft); padding-top:10px;">
+      <button type="button" class="btn btn-icon" style="color:var(--red);" onclick="app.resetAllData()">Сбросить прогресс</button>
+      <button type="button" class="btn btn-primary" onclick="app.closeDiary()">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- ВСПЛЫВАЮЩЕЕ УВЕДОМЛЕНИЕ -->
+<div class="toast-msg hidden" id="toastMsg"></div>
+
+<script>
+/* ============================================================================
+   1. АВТОНОМНЫЙ ЗВУКОВОЙ СИНТЕЗАТОР (Web Audio API — 100% без интернета)
+============================================================================ */
+class SoundFX {
+  constructor() {
+    this.ctx = null;
+    this.enabled = true;
+  }
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  }
+  play(freq, type, dur, delay = 0, vol = 0.09) {
+    if (!this.enabled) return;
+    try {
+      this.init();
+      if (!this.ctx) return;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+      gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(this.ctx.currentTime + delay);
+      osc.stop(this.ctx.currentTime + delay + dur);
+    } catch (e) {}
+  }
+  click() { this.play(520, 'sine', 0.06, 0, 0.05); }
+  meow() {
+    this.play(500, 'triangle', 0.14, 0, 0.1);
+    this.play(690, 'triangle', 0.18, 0.08, 0.1);
+    this.play(440, 'triangle', 0.22, 0.2, 0.08);
+  }
+  eat() {
+    this.play(360, 'sine', 0.08, 0, 0.09);
+    this.play(480, 'sine', 0.08, 0.1, 0.09);
+    this.play(640, 'triangle', 0.16, 0.2, 0.1);
+  }
+  good() {
+    this.play(523.25, 'triangle', 0.13, 0, 0.11);
+    this.play(659.25, 'triangle', 0.15, 0.09, 0.11);
+    this.play(783.99, 'triangle', 0.22, 0.18, 0.11);
+  }
+  bad() {
+    this.play(210, 'sawtooth', 0.16, 0, 0.07);
+    this.play(170, 'sawtooth', 0.22, 0.13, 0.07);
+  }
+}
+
+/* ============================================================================
+   2. 3D-ДВИЖОК КОТА МУРЗИКА (С ГАРАНТИРОВАННЫМ RESIZE И ОТРИСОВКОЙ В ПРИМЕРОЧНОЙ)
+============================================================================ */
+class Cat3DScene {
+  constructor(canvasId, sceneType) {
+    this.canvas = document.getElementById(canvasId);
+    this.ctx = this.canvas.getContext('2d');
+    this.sceneType = sceneType; // 'showcase' | 'chalkboard'
+
+    this.w = 0;
+    this.h = 0;
+    this.yaw = sceneType === 'chalkboard' ? 0.12 : 0.25;
+    this.pitch = 0.14;
+    this.autoSpin = true;
+    this.spinBoost = 0;
+    this.jumpTime = 0;
+    this.eatAnimTime = 0;
+    this.eatEmoji = '🍕';
+    this.hearts = [];
+    this.lastSec = 0;
+
+    this.symbolFilterIdx = 0;
+    this.symbolFilters = ['Все (+ − × ÷)', 'Сложение (+)', 'Вычитание (−)', 'Умножение и Деление (× ÷)'];
+
+    this.dragging = false;
+    this.lastX = 0;
+    this.lastY = 0;
+    this.dragDist = 0;
+
+    this.orbitSymbols = [
+      { sym: '+', type: 'add', angle: 0, y: -55, r: 155, color: '#00e5ff' },
+      { sym: '2', type: 'num', angle: Math.PI * 0.33, y: 35, r: 165, color: '#a855f7' },
+      { sym: '−', type: 'sub', angle: Math.PI * 0.66, y: -45, r: 160, color: '#ff2e93' },
+      { sym: '5', type: 'num', angle: Math.PI, y: 40, r: 155, color: '#00e676' },
+      { sym: '×', type: 'mul', angle: Math.PI * 1.33, y: -50, r: 165, color: '#ffb703' },
+      { sym: '÷', type: 'mul', angle: Math.PI * 1.66, y: 30, r: 158, color: '#38bdf8' }
+    ];
+    this.projectedSymbols = [];
+
+    this.bindEvents();
+    this.resizeCanvas();
+    window.addEventListener('resize', () => this.resizeCanvas());
+  }
+
+  /* Принудительный расчёт размеров canvas с защитой от 0x0 в скрытых вкладках */
+  resizeCanvas() {
+    const box = this.canvas.parentElement;
+    const isHidden = box && box.offsetParent === null;
+    if (isHidden) return false;
+
+    const rawW = box ? box.clientWidth : 0;
+    const rawH = box ? box.clientHeight : 0;
+    const targetW = Math.max(340, rawW || Math.min(window.innerWidth - 32, 620));
+    const targetH = Math.max(360, rawH || (this.sceneType === 'chalkboard' ? 420 : 380));
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.w = targetW;
+    this.h = targetH;
+    this.canvas.width = Math.round(targetW * dpr);
+    this.canvas.height = Math.round(targetH * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return true;
+  }
+
+  forceWakeUp() {
+    this.resizeCanvas();
+    this.drawFrame(performance.now());
+    requestAnimationFrame(() => {
+      this.resizeCanvas();
+      this.drawFrame(performance.now());
+    });
+  }
+
+  project(x, y, z) {
+    const cosY = Math.cos(this.yaw);
+    const sinY = Math.sin(this.yaw);
+    const x1 = x * cosY - z * sinY;
+    const z1 = x * sinY + z * cosY;
+
+    const cosP = Math.cos(this.pitch);
+    const sinP = Math.sin(this.pitch);
+    const y2 = y * cosP - z1 * sinP;
+    const z2 = y * sinP + z1 * cosP;
+
+    const scaleZoom = this.sceneType === 'chalkboard' ? 1.12 : 1.0;
+    const fov = 520 * scaleZoom;
+    const camDist = 470;
+    const scale = fov / Math.max(80, camDist + z2);
+
+    return {
+      x: this.w * 0.5 + x1 * scale,
+      y: this.h * 0.52 + y2 * scale,
+      z: z2,
+      scale
+    };
+  }
+
+  lightenColor(hex, percent) {
+    const num = parseInt(hex.replace('#', ''), 16);
+    const r = Math.min(255, (num >> 16) + percent);
+    const g = Math.min(255, ((num >> 8) & 0x00FF) + percent);
+    const b = Math.min(255, (num & 0x0000FF) + percent);
+    return `rgb(${r},${g},${b})`;
+  }
+
+  drawSphere3D(x, y, z, radius, mainColor, shadeColor, highlight = true) {
+    const p = this.project(x, y, z);
+    const r = radius * p.scale;
+    if (r <= 0.5) return p;
+
+    const ctx = this.ctx;
+    const grad = ctx.createRadialGradient(
+      p.x - r * 0.32, p.y - r * 0.32, r * 0.1,
+      p.x, p.y, r
+    );
+    grad.addColorStop(0, highlight ? this.lightenColor(mainColor, 38) : mainColor);
+    grad.addColorStop(0.65, mainColor);
+    grad.addColorStop(1, shadeColor);
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    return p;
+  }
+
+  drawPoly3D(points3D, fillStyle, strokeStyle = null, lineWidth = 1.5) {
+    const pts = points3D.map(pt => this.project(pt[0], pt[1], pt[2]));
+    const ctx = this.ctx;
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) {
+      ctx.lineTo(pts[i].x, pts[i].y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = fillStyle;
+    ctx.fill();
+    if (strokeStyle) {
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = lineWidth;
+      ctx.stroke();
+    }
+    return pts;
+  }
+
+  /* Мультяшная 3D-школьная доска на заднем плане в примерочной */
+  drawCartoonChalkboard() {
+    const ctx = this.ctx;
+    const floorY = 95;
+
+    // Деревянный пол класса
+    this.drawPoly3D(
+      [[-250, floorY, -210], [250, floorY, -210], [250, floorY, 210], [-250, floorY, 210]],
+      '#3a2618',
+      'rgba(255, 183, 3, 0.28)',
+      1.5
+    );
+    for (let g = -180; g <= 180; g += 60) {
+      const a = this.project(g, floorY, -210);
+      const b = this.project(g, floorY, 210);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.strokeStyle = 'rgba(255, 200, 140, 0.09)';
+      ctx.stroke();
+    }
+
+    // Деревянная рама доски позади кота (z = -135)
+    const bz = -135;
+    this.drawPoly3D(
+      [[-210, -135, bz], [210, -135, bz], [210, 58, bz], [-210, 58, bz]],
+      '#8d5524',
+      '#e0ac69',
+      2.5
+    );
+
+    // Зелёное полотно доски
+    this.drawPoly3D(
+      [[-196, -122, bz + 3], [196, -122, bz + 3], [196, 44, bz + 3], [-196, 44, bz + 3]],
+      '#1b4332',
+      '#2d6a4f',
+      2
+    );
+
+    // Полочка, мелки и губка
+    this.drawPoly3D(
+      [[-214, 56, bz - 4], [214, 56, bz - 4], [214, 66, bz + 18], [-214, 66, bz + 18]],
+      '#a46628',
+      '#f1c27d',
+      1.5
+    );
+    this.drawPoly3D([[-130, 50, bz + 8], [-104, 50, bz + 8], [-104, 56, bz + 14], [-130, 56, bz + 14]], '#f8fafc');
+    this.drawPoly3D([[-92, 50, bz + 8], [-70, 50, bz + 8], [-70, 56, bz + 14], [-92, 56, bz + 14]], '#ffd166');
+    this.drawPoly3D([[105, 46, bz + 6], [142, 46, bz + 6], [142, 56, bz + 16], [105, 56, bz + 16]], '#ff595e', '#ffb703', 1);
+
+    // Надписи мелом
+    const writeChalk = (text, x3d, y3d, size, color = 'rgba(255,255,255,0.9)', rot = 0) => {
+      const p = this.project(x3d, y3d, bz + 5);
+      const center = this.project(0, -40, bz + 5);
+      const back = this.project(0, -40, bz - 15);
+      if (center.z < back.z) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(rot);
+        ctx.font = `900 ${Math.max(10, Math.round(size * p.scale))}px "Comic Sans MS", "Segoe Print", cursive, sans-serif`;
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center';
+        ctx.fillText(text, 0, 0);
+        ctx.restore();
+      }
+    };
+
+    writeChalk('73 − 50 = 23', -122, -88, 17, '#fefae0', -0.05);
+    writeChalk('70 − (20 + 40) = 10', 112, -86, 15, '#ffd166', 0.04);
+    writeChalk('P = (3 + 5) × 2', -124, -30, 16, '#ffccd5', 0.03);
+    writeChalk('S = v × t', 124, -28, 18, '#90e0ef', -0.04);
+    writeChalk('54 + 6 = 67 − 7', -120, 22, 15, '#a8dadc', -0.02);
+    writeChalk('★ 1–4 класс ★', 122, 22, 16, '#ffb703', 0.03);
+  }
+
+  spin360() {
+    if (app && app.sfx) app.sfx.meow();
+    this.spinBoost = 0.24;
+    this.jumpTime = 26;
+    this.spawnHearts(6);
+    const lines = [
+      'Уи-и-и! Полный оборот на 360 градусов! Покрути меня ещё мышкой или пальцем!',
+      'Мяу! В 4 классе главное — порядок действий и формула пути S = v × t!',
+      'Помни: в примере 73 − 50 десятки вычитаем из десятков — получится 23!',
+      'За каждую пятёрку по контрольной я получаю пиццу и новую одежду!'
+    ];
+    const msg = lines[Math.floor(Math.random() * lines.length)];
+    const targetEl = document.getElementById(this.sceneType === 'chalkboard' ? 'catSpeechCustom' : 'catSpeechMain');
+    if (targetEl) targetEl.textContent = msg;
+  }
+
+  triggerFeedAnimation(emoji, itemName) {
+    this.eatAnimTime = 75;
+    this.eatEmoji = emoji;
+    this.jumpTime = 30;
+    this.spawnHearts(9);
+    const targetEl = document.getElementById('catSpeechCustom');
+    if (targetEl) {
+      targetEl.textContent = `Мур-р-р! Какая вкуснятина — «${itemName}»! Силы для математики восстановлены!`;
+    }
+  }
+
+  spawnHearts(count) {
+    const cx = (this.w || 360) * 0.5;
+    const cy = (this.h || 380) * 0.42;
+    for (let i = 0; i < count; i++) {
+      this.hearts.push({
+        x: cx + (Math.random() - 0.5) * 90,
+        y: cy,
+        vy: -1.4 - Math.random() * 1.5,
+        vx: (Math.random() - 0.5) * 1.4,
+        life: 55 + Math.random() * 20,
+        emoji: Math.random() > 0.35 ? '💖' : '⭐'
+      });
+    }
+  }
+
+  cycleSymbol() {
+    if (app && app.sfx) app.sfx.click();
+    this.symbolFilterIdx = (this.symbolFilterIdx + 1) % this.symbolFilters.length;
+    document.getElementById('uiSymbolMode').textContent = this.symbolFilters[this.symbolFilterIdx];
+  }
+
+  toggleAutoSpin() {
+    if (app && app.sfx) app.sfx.click();
+    this.autoSpin = !this.autoSpin;
+    const btn = document.getElementById('btnCustomAutoSpin');
+    if (btn) btn.textContent = `Авто-поворот: ${this.autoSpin ? 'ВКЛ' : 'ВЫКЛ'}`;
+  }
+
+  bindEvents() {
+    const startDrag = (x, y) => {
+      this.dragging = true;
+      this.lastX = x;
+      this.lastY = y;
+      this.dragDist = 0;
+    };
+    const moveDrag = (x, y) => {
+      if (!this.dragging) return;
+      const dx = x - this.lastX;
+      const dy = y - this.lastY;
+      this.lastX = x;
+      this.lastY = y;
+      this.dragDist += Math.hypot(dx, dy);
+      this.yaw += dx * 0.012;
+      this.pitch = Math.max(-0.2, Math.min(0.4, this.pitch + dy * 0.005));
+    };
+    const endDrag = (x, y) => {
+      if (!this.dragging) return;
+      this.dragging = false;
+      if (this.dragDist < 8) {
+        this.handleCanvasClick(x, y);
+      }
+    };
+
+    this.canvas.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+    window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+    window.addEventListener('mouseup', e => endDrag(e.clientX, e.clientY));
+
+    this.canvas.addEventListener('touchstart', e => {
+      if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    this.canvas.addEventListener('touchmove', e => {
+      if (e.touches.length === 1) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    this.canvas.addEventListener('touchend', e => {
+      if (e.changedTouches.length === 1) endDrag(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+    });
+  }
+
+  handleCanvasClick(clientX, clientY) {
+    if (this.sceneType === 'showcase') {
+      const rect = this.canvas.getBoundingClientRect();
+      const cx = clientX - rect.left;
+      const cy = clientY - rect.top;
+
+      for (const item of this.projectedSymbols) {
+        if (Math.hypot(cx - item.x, cy - item.y) <= item.r + 6) {
+          if (app && app.sfx) app.sfx.good();
+          this.spawnHearts(4);
+          const tips = {
+            '+': 'Знак ПЛЮС (+): складываем единицы с единицами, а десятки с десятками!',
+            '−': 'Знак МИНУС (−): при вычитании со скобками сначала считаем то, что внутри скобок!',
+            '×': 'Знак УМНОЖИТЬ (×): быстрое сложение одинаковых слагаемых! В 4 классе умножаем и многозначные числа!',
+            '÷': 'Знак ДЕЛЕНИЯ (÷): делимое делим на делитель и получаем частное!',
+            '2': 'Цифра 2: чётное число! Все чётные числа делятся на 2 без остатка!',
+            '5': 'Цифра 5: самая лучшая оценка в дневнике! Заработай её на контрольной!'
+          };
+          document.getElementById('catSpeechMain').textContent = tips[item.sym] || `Отличный клик по «${item.sym}»!`;
+          return;
+        }
+      }
+    }
+    this.spin360();
+  }
+
+  drawFrame(t = 0) {
+    if (!this.w || !this.h) {
+      if (!this.resizeCanvas()) return;
+    }
+
+    const sec = t * 0.001;
+    const ctx = this.ctx;
+    ctx.clearRect(0, 0, this.w, this.h);
+
+    if (this.spinBoost > 0.002) {
+      this.yaw += this.spinBoost;
+      this.spinBoost *= 0.93;
+    } else if (this.autoSpin && !this.dragging) {
+      this.yaw += this.sceneType === 'chalkboard' ? 0.005 : 0.008;
+    }
+
+    const jumpOffset = this.jumpTime > 0 ? -Math.sin((this.jumpTime / 26) * Math.PI) * 28 : 0;
+    if (this.jumpTime > 0) this.jumpTime--;
+
+    const state = app ? app.state : { fur: 'ginger', hat: 'grad', clothes: 'none', room: [] };
+    const floorY = 95;
+
+    // 1. ФОН СЦЕНЫ
+    if (this.sceneType === 'chalkboard') {
+      this.drawCartoonChalkboard();
+    } else {
+      const discPts = [];
+      for (let i = 0; i < 28; i++) {
+        const a = (i / 28) * Math.PI * 2;
+        discPts.push([Math.cos(a) * 135, floorY, Math.sin(a) * 135]);
+      }
+      this.drawPoly3D(discPts, 'rgba(24, 36, 82, 0.9)', 'rgba(0, 229, 255, 0.45)', 2);
+    }
+
+    // 2. КУПЛЕННЫЕ УЛУЧШЕНИЯ КОМНАТЫ (в примерочной)
+    if (this.sceneType === 'chalkboard') {
+      if (state.room.includes('rug')) {
+        const rugPts = [];
+        for (let i = 0; i < 24; i++) {
+          const ang = (i / 24) * Math.PI * 2;
+          rugPts.push([Math.cos(ang) * 112, floorY - 1, Math.sin(ang) * 112]);
+        }
+        this.drawPoly3D(rugPts, 'rgba(168, 85, 247, 0.38)', '#a855f7', 2);
+      }
+      if (state.room.includes('bookshelf')) {
+        this.drawPoly3D([[-195, -55, -75], [-145, -55, -75], [-145, floorY, -75], [-195, floorY, -75]], '#4a2c6b', '#a855f7', 1.5);
+        [-20, 18, 55].forEach((sy, idx) => {
+          const colors = ['#00e5ff', '#ffb703', '#ff2e93'];
+          this.drawPoly3D([[-190, sy - 16, -72], [-150, sy - 16, -72], [-150, sy, -72], [-190, sy, -72]], colors[idx]);
+        });
+      }
+      if (state.room.includes('globe')) {
+        this.drawPoly3D([[145, floorY - 10, -65], [175, floorY - 10, -65], [175, floorY, -65], [145, floorY, -65]], '#8d5524');
+        this.drawSphere3D(160, floorY - 32, -65, 22, '#00b4d8', '#03045e');
+      }
+      if (state.room.includes('trophy')) {
+        this.drawPoly3D([[130, floorY - 12, 75], [160, floorY - 12, 75], [160, floorY, 75], [130, floorY, 75]], '#78350f');
+        this.drawSphere3D(145, floorY - 28, 75, 16, '#ffb703', '#b45309');
+      }
+    }
+
+    // 3. 3D-МОДЕЛЬ КОТА МУРЗИКА
+    const furPalettes = {
+      ginger: { main: '#ff9f43', shade: '#c2590e', belly: '#fff3bf' },
+      black:  { main: '#2d3436', shade: '#0f1214', belly: '#636e72' },
+      white:  { main: '#f1f5f9', shade: '#94a3b8', belly: '#ffffff' },
+      gray:   { main: '#94a3b8', shade: '#475569', belly: '#e2e8f0' },
+      cosmic: { main: '#9d4edd', shade: '#3c096c', belly: '#e0aaff' }
+    };
+    const pal = furPalettes[state.fur] || furPalettes.ginger;
+    const breath = Math.sin(sec * 3) * 2.5;
+    const tailWag = Math.sin(sec * 4.5) * 14;
+    const isBlinking = (sec % 3.8) > 3.62;
+
+    const shadowCenter = this.project(0, floorY - 1, 0);
+    ctx.beginPath();
+    ctx.ellipse(shadowCenter.x, shadowCenter.y, 52 * shadowCenter.scale, 20 * shadowCenter.scale, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+    ctx.fill();
+
+    const parts = [];
+    const addSphere = (x, y, z, r, col, shd) => {
+      const pr = this.project(x, y + jumpOffset, z);
+      parts.push({ type: 'sphere', x, y: y + jumpOffset, z, r, col, shd, zDepth: pr.z });
+    };
+
+    // Хвостик
+    addSphere(tailWag * 0.6, 52, -48, 12, pal.main, pal.shade);
+    addSphere(tailWag, 36, -62, 11, pal.main, pal.shade);
+    addSphere(tailWag * 1.25, 20, -68, 10, pal.belly, pal.shade);
+
+    // Туловище и пузико
+    addSphere(0, 38 + breath * 0.4, 0, 44, pal.main, pal.shade);
+    addSphere(0, 40 + breath * 0.4, 24, 28, pal.belly, pal.main);
+
+    // Лапки
+    addSphere(-24, 78, 18, 15, pal.belly, pal.shade);
+    addSphere(24, 78, 18, 15, pal.belly, pal.shade);
+    addSphere(-38, 32 + breath, 22, 13, pal.belly, pal.shade);
+    addSphere(38, 32 + breath, 22, 13, pal.belly, pal.shade);
+
+    // Наряды Мурзика
+    if (state.clothes === 'hoodie') {
+      addSphere(0, 38 + breath * 0.4, 2, 46.5, '#00b4d8', '#03045e');
+      addSphere(0, 42 + breath * 0.4, 28, 22, '#90e0ef', '#0077b6');
+    } else if (state.clothes === 'vest') {
+      addSphere(-16, 36 + breath * 0.4, 18, 34, '#1e293b', '#090d16');
+      addSphere(16, 36 + breath * 0.4, 18, 34, '#1e293b', '#090d16');
+      addSphere(0, 38 + breath * 0.4, -8, 45, '#334155', '#0f172a');
+    } else if (state.clothes === 'cape') {
+      addSphere(0, 36, -24, 46, '#ef233c', '#8d0801');
+      addSphere(0, 4, 34, 7, '#ffb703', '#b45309');
+    } else if (state.clothes === 'scientist') {
+      addSphere(0, 38 + breath * 0.4, 1, 46.8, '#f8fafc', '#cbd5e1');
+      addSphere(-9, 2, 34, 8, '#ff2e93', '#9d174d');
+      addSphere(9, 2, 34, 8, '#ff2e93', '#9d174d');
+      addSphere(0, 2, 36, 5, '#ffb703', '#b45309');
+    }
+
+    // Голова и ушки
+    const headY = -28 + breath * 0.5;
+    addSphere(0, headY, 2, 46, pal.main, pal.shade);
+
+    const earL = [[-34, headY - 26, 4], [-14, headY - 38, 4], [-30, headY - 66, 0]];
+    const earR = [[34, headY - 26, 4], [14, headY - 38, 4], [30, headY - 66, 0]];
+    parts.push({ type: 'poly', pts: earL.map(p => [p[0], p[1] + jumpOffset, p[2]]), fill: pal.main, stroke: pal.shade, zDepth: this.project(-26, headY - 40, 4).z });
+    parts.push({ type: 'poly', pts: earR.map(p => [p[0], p[1] + jumpOffset, p[2]]), fill: pal.main, stroke: pal.shade, zDepth: this.project(26, headY - 40, 4).z });
+
+    // Мордочка и моргающие глазки
+    addSphere(-14, headY + 11, 38, 11, pal.belly, pal.main);
+    addSphere(14, headY + 11, 38, 11, pal.belly, pal.main);
+    addSphere(0, headY + 5, 45, 5.5, '#ff6b9d', '#be185d');
+
+    if (!isBlinking) {
+      addSphere(-16, headY - 4, 41, 6.5, '#0f172a', '#000000');
+      addSphere(16, headY - 4, 41, 6.5, '#0f172a', '#000000');
+      addSphere(-14, headY - 6, 46, 2.2, '#ffffff', '#ffffff');
+      addSphere(18, headY - 6, 46, 2.2, '#ffffff', '#ffffff');
+    } else {
+      addSphere(-16, headY - 4, 42, 4, pal.shade, pal.shade);
+      addSphere(16, headY - 4, 42, 4, pal.shade, pal.shade);
+    }
+
+    // Бесплатные шапочки
+    const hatY = headY - 44 + jumpOffset;
+    if (state.hat === 'grad') {
+      parts.push({
+        type: 'poly',
+        pts: [[-34, hatY, -34], [34, hatY, -34], [34, hatY, 34], [-34, hatY, 34]],
+        fill: '#1e293b', stroke: '#00e5ff',
+        zDepth: this.project(0, hatY, 0).z - 5
+      });
+      addSphere(0, hatY - 3, 0, 5, '#ffb703', '#b45309');
+    } else if (state.hat === 'crown') {
+      parts.push({
+        type: 'poly',
+        pts: [[-22, hatY + 6, 18], [-22, hatY - 14, 18], [-10, hatY - 2, 22], [0, hatY - 18, 22], [10, hatY - 2, 22], [22, hatY - 14, 18], [22, hatY + 6, 18]],
+        fill: '#ffb703', stroke: '#fff3bf',
+        zDepth: this.project(0, hatY, 18).z
+      });
+    } else if (state.hat === 'propeller') {
+      addSphere(0, hatY + 8, 0, 24, '#00e5ff', '#0284c7');
+      const bladeW = Math.cos(sec * 16) * 28;
+      parts.push({
+        type: 'poly',
+        pts: [[-bladeW, hatY - 18, -4], [bladeW, hatY - 18, 4], [bladeW, hatY - 14, 4], [-bladeW, hatY - 14, -4]],
+        fill: '#ff2e93', stroke: '#ffffff',
+        zDepth: this.project(0, hatY - 18, 0).z
+      });
+    } else if (state.hat === 'beanie') {
+      addSphere(0, hatY + 8, -2, 27, '#a855f7', '#581c87');
+      addSphere(0, hatY - 16, -2, 8, '#ff2e93', '#9d174d');
+    }
+
+    parts.sort((a, b) => b.zDepth - a.zDepth);
+
+    for (const part of parts) {
+      if (part.type === 'sphere') {
+        this.drawSphere3D(part.x, part.y, part.z, part.r, part.col, part.shd);
+      } else if (part.type === 'poly') {
+        this.drawPoly3D(part.pts, part.fill, part.stroke, 1.5);
+      }
+    }
+
+    // Очки (обычные учёного или крутые тёмные очки за звёзды)
+    const faceFront = this.project(0, headY, 45);
+    const headCenter = this.project(0, headY, 0);
+    if (faceFront.z < headCenter.z) {
+      const eyeL = this.project(-16, headY - 4 + jumpOffset, 44);
+      const eyeR = this.project(16, headY - 4 + jumpOffset, 44);
+      if (state.clothes === 'coolglasses') {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.strokeStyle = '#ffb703';
+        ctx.lineWidth = 2.6 * eyeL.scale;
+        ctx.beginPath();
+        ctx.arc(eyeL.x, eyeL.y, 13 * eyeL.scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(eyeR.x, eyeR.y, 13 * eyeR.scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(eyeL.x + 13 * eyeL.scale, eyeL.y);
+        ctx.lineTo(eyeR.x - 13 * eyeR.scale, eyeR.y);
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = '#00e5ff';
+        ctx.lineWidth = 2.6 * eyeL.scale;
+        ctx.beginPath();
+        ctx.arc(eyeL.x, eyeL.y, 12 * eyeL.scale, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(eyeR.x, eyeR.y, 12 * eyeR.scale, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(eyeL.x + 12 * eyeL.scale, eyeL.y);
+        ctx.lineTo(eyeR.x - 12 * eyeR.scale, eyeR.y);
+        ctx.stroke();
+      }
+    }
+
+    // 4. ЛЕТАЮЩИЕ ВОКРУГ 3D-ЦИФРЫ И ЗНАКИ (на главном экране)
+    this.projectedSymbols = [];
+    if (this.sceneType === 'showcase') {
+      const filterMap = ['all', 'add', 'sub', 'mul'];
+      const activeFilter = filterMap[this.symbolFilterIdx];
+
+      this.orbitSymbols.forEach((item, idx) => {
+        const ang = item.angle + sec * 0.65;
+        const sx = Math.cos(ang) * item.r;
+        const sz = Math.sin(ang) * item.r;
+        const sy = item.y + Math.sin(sec * 2.2 + idx) * 14;
+
+        const highlighted = activeFilter === 'all' || item.type === activeFilter || item.type === 'num';
+        const p = this.drawSphere3D(sx, sy, sz, highlighted ? 22 : 14, item.color, '#0f172a');
+
+        ctx.fillStyle = '#061024';
+        ctx.font = `900 ${Math.round((highlighted ? 20 : 13) * p.scale)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(item.sym, p.x, p.y + 1);
+
+        this.projectedSymbols.push({ x: p.x, y: p.y, r: 22 * p.scale, sym: item.sym });
+      });
+    }
+
+    // 5. АНИМАЦИЯ УГОЩЕНИЯ И СЕРДЕЧЕК
+    if (this.eatAnimTime > 0) {
+      this.eatAnimTime--;
+      const bounce = Math.sin(this.eatAnimTime * 0.35) * 10;
+      ctx.font = '38px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(this.eatEmoji, this.w * 0.5, this.h * 0.52 + bounce);
+    }
+
+    for (let i = this.hearts.length - 1; i >= 0; i--) {
+      const h = this.hearts[i];
+      h.x += h.vx;
+      h.y += h.vy;
+      h.life--;
+      ctx.globalAlpha = Math.max(0, h.life / 60);
+      ctx.font = '20px sans-serif';
+      ctx.fillText(h.emoji, h.x, h.y);
+      ctx.globalAlpha = 1;
+      if (h.life <= 0) this.hearts.splice(i, 1);
+    }
+  }
+
+  renderLoop(t = 0) {
+    this.drawFrame(t);
+    requestAnimationFrame(ts => this.renderLoop(ts));
+  }
+}
+
+/* ============================================================================
+   3. КАТАЛОГ ПРИМЕРОЧНОЙ И ШКОЛЬНОЙ ПРОГРАММЫ 1–4 КЛАССОВ
+============================================================================ */
+const WARDROBE_ITEMS = {
+  free: [
+    { id: 'fur_ginger', kind: 'fur', val: 'ginger', name: 'Окрас: Рыжий', emoji: '🧡', price: 0, desc: 'Бесплатно • Солнечный Мурзик' },
+    { id: 'fur_black',  kind: 'fur', val: 'black',  name: 'Окрас: Чёрный', emoji: '🖤', price: 0, desc: 'Бесплатно • Бархатный учёный' },
+    { id: 'fur_white',  kind: 'fur', val: 'white',  name: 'Окрас: Снежок', emoji: '🤍', price: 0, desc: 'Бесплатно • Белоснежный кот' },
+    { id: 'fur_gray',   kind: 'fur', val: 'gray',   name: 'Окрас: Дымчатый', emoji: '🩶', price: 0, desc: 'Бесплатно • Серый пушистик' },
+    { id: 'fur_cosmic', kind: 'fur', val: 'cosmic', name: 'Окрас: Космо-кот', emoji: '💜', price: 0, desc: 'Бесплатно • Галактический кот' },
+    { id: 'hat_grad',      kind: 'hat', val: 'grad',      name: 'Шапочка магистра', emoji: '🎓', price: 0, desc: 'Бесплатно • Шапка профессора' },
+    { id: 'hat_crown',     kind: 'hat', val: 'crown',     name: 'Золотая корона',   emoji: '👑', price: 0, desc: 'Бесплатно • Корона чемпиона' },
+    { id: 'hat_propeller', kind: 'hat', val: 'propeller', name: 'Кепка-пропеллер',  emoji: '🚁', price: 0, desc: 'Бесплатно • Крутится сама!' },
+    { id: 'hat_beanie',    kind: 'hat', val: 'beanie',    name: 'Шапка бини',       emoji: '🧶', price: 0, desc: 'Бесплатно • Уличная бини' },
+    { id: 'hat_none',      kind: 'hat', val: 'none',      name: 'Без шапки',        emoji: '🐱', price: 0, desc: 'Показать ушки' }
+  ],
+  clothes: [
+    { id: 'none',        name: 'Без одежды',     emoji: '✨', price: 0,  desc: 'Мягкая шерстка' },
+    { id: 'hoodie',      name: 'Неоновое худи',  emoji: '🧥', price: 20, desc: 'Уютное худи для занятий' },
+    { id: 'vest',        name: 'Стильная жилетка',emoji: '🦺', price: 30, desc: 'Тёплая дутая жилетка' },
+    { id: 'coolglasses', name: 'Крутые очки',    emoji: '🕶️', price: 35, desc: 'Золотые очки супер-кота' },
+    { id: 'cape',        name: 'Плащ супергероя',emoji: '🦸', price: 50, desc: 'Для покорителей 4 класса' },
+    { id: 'scientist',   name: 'Костюм учёного', emoji: '🥼', price: 70, desc: 'Белый халат и бабочка' }
+  ],
+  food: [
+    { id: 'food_cocoa', name: 'Тёплое какао',     emoji: '☕', price: 5,  hunger: 15, happy: 15, desc: '+15% сытости и +15% радости' },
+    { id: 'food_fish',  name: 'Свежая рыбка',     emoji: '🐟', price: 10, hunger: 25, happy: 15, desc: '+25% сытости и +15% радости' },
+    { id: 'food_pizza', name: 'Горячая пицца',    emoji: '🍕', price: 15, hunger: 35, happy: 25, desc: '+35% сытости и +25% радости' },
+    { id: 'food_cake',  name: 'Праздничный торт', emoji: '🎂', price: 25, hunger: 50, happy: 40, desc: '+50% сытости и +40% радости' }
+  ],
+  room: [
+    { id: 'rug',       name: 'Мягкий 3D-ковёр',   emoji: '🟣', price: 20, desc: 'Появится под лапками у доски!' },
+    { id: 'bookshelf', name: 'Книжный 3D-шкаф',   emoji: '📚', price: 35, desc: 'Украсит класс учебниками!' },
+    { id: 'globe',     name: 'Умный 3D-глобус',   emoji: '🌍', price: 50, desc: 'Появится справа от кота!' },
+    { id: 'trophy',    name: 'Золотой 3D-кубок',  emoji: '🏆', price: 75, desc: 'Награда чемпиона в классе!' }
+  ]
+};
+
+const SCHOOL_TOPICS = {
+  1: [
+    { id: 'g1_count20', title: 'Счёт до 20 и состав числа', badge: '1 класс • Основа', desc: 'Учимся быстро дополнять до 10 и складывать числа в пределах 20.' },
+    { id: 'g1_cross10', title: 'Переход через десяток (8 + 5, 14 − 6)', badge: '1 класс • Важно', desc: 'Пошаговое разложение второго числа до круглой десятки.' },
+    { id: 'g1_compare', title: 'Сравнение выражений (<, >, =)', badge: '1 класс', desc: 'Считаем левую и правую части и ставим правильный знак.' },
+    { id: 'g1_tasks',   title: 'Простые задачи «Было — Стало»', badge: '1 класс', desc: 'Выбираем правильное действие (+ или −) по условию задачи.' }
+  ],
+  2: [
+    { id: 'g2_tens100',  title: 'Устные приёмы до 100 (73 − 50, 80 − 9)', badge: 'Задание №1 контрольной', desc: 'Разбираем десятки и единицы, чтобы никогда не путать разряды!' },
+    { id: 'g2_brackets', title: 'Скобки и порядок действий 70 − (20 + 40)', badge: 'Задание №3 контрольной', desc: 'Сначала действие №1 внутри скобок, затем действие №2!' },
+    { id: 'g2_perim',    title: 'Периметр прямоугольника P = (3 + 5) × 2', badge: 'Задание №4 контрольной', desc: 'Считаем сумму всех 4 сторон прямоугольника по клеточкам.' },
+    { id: 'g2_equal',    title: 'Верные равенства (54 ○ □ = 67 − 7)', badge: 'Задание №5 контрольной', desc: 'Уравниваем левую и правую части, подбирая знак и число.' },
+    { id: 'g2_garage',   title: 'Задачи в 2 действия («Гараж»)', badge: 'Задание №2 контрольной', desc: 'Пошаговое решение текстовых задач с вычитанием в два этапа.' }
+  ],
+  3: [
+    { id: 'g3_table',    title: 'Таблица умножения и деления (2–9)', badge: '3 класс • Основа', desc: 'Умножение и обратное деление на все числа от 2 до 9.' },
+    { id: 'g3_order',    title: 'Порядок действий со скобками и умножением', badge: '3 класс • Важно', desc: 'Умножение и деление выполняются раньше сложения и вычитания!' },
+    { id: 'g3_area',     title: 'Площадь (S) и периметр (P) прямоугольника', badge: '3 класс', desc: 'Учимся различать S = a × b и P = (a + b) × 2.' },
+    { id: 'g3_eq',       title: 'Уравнения на умножение и деление', badge: '3 класс', desc: 'Находим неизвестный множитель, делимое или делитель.' }
+  ],
+  4: [
+    { id: 'g4_multi',    title: 'Многозначные числа (345 × 4, 936 : 6)', badge: '4 класс • Сложно', desc: 'Умножение и деление трёхзначных и круглых многозначных чисел.' },
+    { id: 'g4_frac',     title: 'Дроби и нахождение доли от числа (3/4 от 60)', badge: '4 класс • Новая тема', desc: 'Делим целое на знаменатель и умножаем на числитель.' },
+    { id: 'g4_eq',       title: 'Сложные уравнения ((x − 35) : 4 = 25)', badge: '4 класс • Алгебра', desc: 'Находим неизвестный компонент по цепочке обратных действий.' },
+    { id: 'g4_motion',   title: 'Задачи на движение (S = v × t) и величины', badge: '4 класс • Главная тема', desc: 'Скорость, время, расстояние и перевод километров в метры.' }
+  ]
+};
+
+/* ============================================================================
+   4. ГЕНЕРАТОР ЗАДАЧ И АНИМИРОВАННЫХ УРОКОВ (1–4 КЛАССЫ)
+============================================================================ */
+const MathCore = {
+  rnd(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  },
+
+  tensBlocksHtml(num, crossTens = 0) {
+    const tens = Math.floor(num / 10);
+    const units = num % 10;
+    let h = '<div style="margin:8px 0;">';
+    for (let i = 0; i < tens; i++) {
+      const crossed = i >= tens - crossTens;
+      h += `<div class="ten-block ${crossed ? 'crossed' : ''}"><div style="width:10px;height:30px;background:var(--cyan);border-radius:3px;"></div></div>`;
+    }
+    if (units > 0) {
+      h += '<span style="display:inline-block;width:8px;"></span>';
+      for (let u = 0; u < units; u++) {
+        h += '<span class="unit-dot"></span>';
+      }
+    }
+    h += '</div>';
+    return h;
+  },
+
+  buildLessonSteps(topicId) {
+    if (topicId === 'g2_tens100') {
+      const t1 = this.rnd(6, 9), u1 = this.rnd(2, 8), t2 = this.rnd(3, t1 - 2);
+      const a = t1 * 10 + u1, b = t2 * 10, ans = a - b;
+      return [
+        {
+          speech: `Смотри: <b>${a} − ${b}</b>. В числе ${a} есть <b>${t1} десятков (${t1 * 10})</b> и <b>${u1} единиц</b>.`,
+          html: `<div style="font-size:32px;font-weight:900;">${a} − ${b} = ?</div>${this.tensBlocksHtml(a, 0)}`
+        },
+        {
+          speech: `Вычитаем десятки из десятков: убираем ${t2} десятков (${b}). Единицы (${u1}) не трогаем!`,
+          html: `<div style="font-size:24px;font-weight:900;">(${t1 * 10} − ${b}) + ${u1}</div>${this.tensBlocksHtml(a, t2)}`
+        },
+        {
+          speech: `Осталось ${(t1 - t2) * 10} и ещё ${u1}. Ответ: <b>${ans}</b>!`,
+          html: `<div style="font-size:34px;font-weight:900;color:var(--green);">${a} − ${b} = ${ans}</div>${this.tensBlocksHtml(ans, 0)}`
+        }
+      ];
+    }
+
+    if (topicId === 'g2_brackets') {
+      const b1 = this.rnd(1, 3) * 10, b2 = this.rnd(2, 4) * 10, inside = b1 + b2;
+      const a = inside + this.rnd(1, 3) * 10, ans = a - inside;
+      return [
+        {
+          speech: `Правило №1: <b>скобки ( ) — это домик</b>. Сначала всегда считаем действие внутри скобок!`,
+          html: `<div style="font-size:28px;font-weight:900;">${a} − <span style="color:var(--amber);border:2px solid var(--amber);padding:2px 10px;border-radius:10px;">(${b1} + ${b2})</span></div>`
+        },
+        {
+          speech: `Действие 1: <b>${b1} + ${b2} = ${inside}</b>. Подписываем ${inside} над скобками.`,
+          html: `<div style="font-size:24px;font-weight:900;color:var(--green);">1) ${b1} + ${b2} = ${inside}</div><div style="font-size:28px;font-weight:900;">${a} − ${inside}</div>`
+        },
+        {
+          speech: `Действие 2: вычитаем из ${a} число ${inside}. Ответ: <b>${ans}</b>!`,
+          html: `<div style="font-size:32px;font-weight:900;color:var(--cyan);">2) ${a} − ${inside} = ${ans}</div>`
+        }
+      ];
+    }
+
+    if (topicId === 'g4_frac') {
+      const denom = this.rnd(4, 6), num = this.rnd(2, denom - 1), whole = denom * this.rnd(8, 15);
+      const part = whole / denom, ans = part * num;
+      return [
+        {
+          speech: `Чтобы найти дробь <b>${num}/${denom} от числа ${whole}</b>, сначала делим ${whole} на знаменатель (${denom}) — узнаем 1 долю.`,
+          html: `<div style="font-size:28px;font-weight:900;">${num}/${denom} от ${whole}</div><div style="color:var(--cyan);font-weight:800;">1) ${whole} : ${denom} = ${part} (одна доля)</div>`
+        },
+        {
+          speech: `Теперь умножаем одну долю (${part}) на числитель (${num}): <b>${part} × ${num} = ${ans}</b>!`,
+          html: `<div style="font-size:30px;font-weight:900;color:var(--green);">2) ${part} × ${num} = ${ans}</div>`
+        }
+      ];
+    }
+
+    if (topicId === 'g4_motion') {
+      const v = this.rnd(50, 80), t = this.rnd(3, 5), s = v * t;
+      return [
+        {
+          speech: `Главная формула 4 класса: чтобы найти <b>расстояние (S)</b>, нужно <b>скорость (v) умножить на время (t)</b>: <b>S = v × t</b>.`,
+          html: `<div style="font-size:28px;font-weight:900;color:var(--cyan);">S = v × t</div><div style="font-size:15px;">Скорость v = ${v} км/ч • Время t = ${t} ч</div>`
+        },
+        {
+          speech: `Подставляем числа: <b>${v} × ${t} = ${s} км</b> проедет автомобиль за ${t} часа!`,
+          html: `<div style="font-size:30px;font-weight:900;color:var(--green);">S = ${v} × ${t} = ${s} (км)</div>`
+        }
+      ];
+    }
+
+    if (topicId === 'g4_eq') {
+      const sub = 35, div = 4, right = this.rnd(12, 24);
+      const exactX = right * div + sub;
+      return [
+        {
+          speech: `В сложном уравнении <b>(x − ${sub}) : ${div} = ${right}</b> смотрим на последнее действие — деление на ${div}.`,
+          html: `<div style="font-size:26px;font-weight:900;">(x − ${sub}) : ${div} = ${right}</div>`
+        },
+        {
+          speech: `Чтобы найти делимое (x − ${sub}), умножаем ${right} на ${div}: <b>x − ${sub} = ${right * div}</b>.`,
+          html: `<div style="font-size:24px;font-weight:900;color:var(--amber);">x − ${sub} = ${right} × ${div} = ${right * div}</div>`
+        },
+        {
+          speech: `Теперь находим x: складываем ${right * div} и ${sub}. Получаем <b>x = ${exactX}</b>!`,
+          html: `<div style="font-size:30px;font-weight:900;color:var(--green);">x = ${right * div} + ${sub} = ${exactX}</div>`
+        }
+      ];
+    }
+
+    const a = this.rnd(7, 9), b = this.rnd(4, 7), to10 = 10 - a;
+    return [
+      {
+        speech: `Разберём пример <b>${a} + ${b}</b>. Дополним число ${a} до круглого десятка — не хватает <b>${to10}</b>.`,
+        html: `<div style="font-size:32px;font-weight:900;">${a} + ${b}</div><div style="color:var(--amber);font-weight:800;">Разложим ${b} на ${to10} и ${b - to10}</div>`
+      },
+      {
+        speech: `Складываем по частям: <b>(${a} + ${to10}) + ${b - to10} = 10 + ${b - to10} = ${a + b}</b>!`,
+        html: `<div style="font-size:32px;font-weight:900;color:var(--green);">10 + ${b - to10} = ${a + b}</div>`
+      }
+    ];
+  },
+
+  makeQuestion(topicId) {
+    switch (topicId) {
+      case 'g1_count20': {
+        const a = this.rnd(5, 13), b = this.rnd(2, 7), ans = a + b;
+        return { topicId, kind: 'number', prompt: 'Вычисли сумму:', expr: `${a} + ${b} = ?`, answer: String(ans), explain: `${a} + ${b} = ${ans}.` };
+      }
+      case 'g1_cross10': {
+        const a = this.rnd(6, 9), b = this.rnd(11 - a, 8), ans = a + b;
+        return { topicId, kind: 'number', prompt: 'Сложи с переходом через десяток:', expr: `${a} + ${b} = ?`, answer: String(ans), explain: `Дополним ${a} до 10: (${a} + ${10 - a}) + ${b - (10 - a)} = ${ans}.` };
+      }
+      case 'g1_compare': {
+        const a = this.rnd(6, 9), b = this.rnd(3, 6), left = a + b, right = left + this.rnd(-2, 2);
+        const sign = left < right ? '<' : left > right ? '>' : '=';
+        return { topicId, kind: 'compare', prompt: 'Сравни выражение и число:', expr: `${a} + ${b}  ?  ${right}`, answer: sign, explain: `Слева ${a} + ${b} = ${left}. Сравниваем: ${left} ${sign} ${right}.` };
+      }
+      case 'g1_tasks': {
+        const a = this.rnd(11, 16), b = this.rnd(3, 6), ans = a - b;
+        return { topicId, kind: 'number', prompt: `На ветке сидело ${a} птиц. Улетело ${b} птиц. Сколько осталось?`, expr: `${a} − ${b} = ?`, answer: String(ans), explain: `Вычитаем улетевших птиц: ${a} − ${b} = ${ans}.` };
+      }
+      case 'g2_tens100': {
+        if (Math.random() > 0.35) {
+          const t1 = this.rnd(5, 9), u1 = this.rnd(1, 9), a = t1 * 10 + u1;
+          const t2 = this.rnd(2, t1 - 1), b = t2 * 10, ans = a - b;
+          return { topicId, kind: 'number', prompt: 'Вычисли (десятки из десятков, единицы остаются!):', expr: `${a} − ${b} = ?`, answer: String(ans), explain: `(${t1 * 10} − ${b}) + ${u1} = ${(t1 - t2) * 10} + ${u1} = ${ans}.` };
+        } else {
+          const tens = this.rnd(4, 9) * 10, u = this.rnd(2, 9), ans = tens - u;
+          return { topicId, kind: 'number', prompt: 'Вычти однозначное число из круглого десятка:', expr: `${tens} − ${u} = ?`, answer: String(ans), explain: `${tens} − ${u} = ${ans}.` };
+        }
+      }
+      case 'g2_brackets': {
+        const b1 = this.rnd(1, 3) * 10, b2 = this.rnd(2, 4) * 10, inside = b1 + b2;
+        const a = inside + this.rnd(1, 3) * 10, ans = a - inside;
+        return { topicId, kind: 'number', prompt: 'Сначала действие №1 в скобках, потом №2:', expr: `${a} − (${b1} + ${b2}) = ?`, answer: String(ans), explain: `1) В скобках: ${b1} + ${b2} = ${inside}. 2) ${a} − ${inside} = ${ans}.` };
+      }
+      case 'g2_perim': {
+        const a = this.rnd(2, 5), b = this.rnd(a + 2, 8), p = a + a + b + b;
+        return { topicId, kind: 'number', prompt: `Найди периметр прямоугольника со сторонами ${a} см и ${b} см:`, expr: `P = ${a} + ${a} + ${b} + ${b} = ?`, answer: String(p), explain: `Складываем все 4 стороны: ${a} + ${a} + ${b} + ${b} = ${p} см.` };
+      }
+      case 'g2_equal': {
+        const rA = this.rnd(45, 85), rB = rA % 10 === 0 ? 5 : rA % 10, rVal = rA - rB;
+        const num = this.rnd(4, 9), leftA = rVal - num;
+        return { topicId, kind: 'equality', prompt: 'Подбери знак (+ или −) и число для верного равенства:', expr: `${leftA} ○ □ = ${rA} − ${rB}`, expectedSign: '+', expectedNum: String(num), answer: `+ ${num}`, explain: `Справа: ${rA} − ${rB} = ${rVal}. Чтобы из ${leftA} получить ${rVal}, нужно + ${num}.` };
+      }
+      case 'g2_garage': {
+        const total = this.rnd(18, 25), out1 = this.rnd(2, 5), out2 = this.rnd(4, 8), left = total - out1 - out2;
+        return { topicId, kind: 'number', prompt: `В гараже было ${total} машин. Сначала выехало ${out1} маш., потом ещё ${out2} маш. Сколько осталось?`, expr: `${total} − ${out1} − ${out2} = ?`, answer: String(left), explain: `1) ${total} − ${out1} = ${total - out1}. 2) ${total - out1} − ${out2} = ${left} машин.` };
+      }
+      case 'g3_table': {
+        const a = this.rnd(4, 9), b = this.rnd(4, 9);
+        return { topicId, kind: 'number', prompt: 'Вычисли по таблице умножения:', expr: `${a} × ${b} = ?`, answer: String(a * b), explain: `${a} × ${b} = ${a * b}.` };
+      }
+      case 'g3_order': {
+        const a = this.rnd(4, 8), b = this.rnd(3, 6), base = a * b + this.rnd(12, 35);
+        return { topicId, kind: 'number', prompt: 'Умножение выполняется раньше вычитания:', expr: `${base} − ${a} × ${b} = ?`, answer: String(base - a * b), explain: `1) ${a} × ${b} = ${a * b}. 2) ${base} − ${a * b} = ${base - a * b}.` };
+      }
+      case 'g3_area': {
+        const a = this.rnd(4, 7), b = this.rnd(6, 9);
+        return { topicId, kind: 'number', prompt: `Найди ПЛОЩАДЬ (S) прямоугольника со сторонами ${a} см и ${b} см:`, expr: `S = ${a} × ${b} = ?`, answer: String(a * b), explain: `Площадь S = длина × ширина = ${a} × ${b} = ${a * b} см².` };
+      }
+      case 'g3_eq': {
+        const a = this.rnd(4, 9), x = this.rnd(4, 9), prod = a * x;
+        return { topicId, kind: 'number', prompt: 'Реши уравнение и найди x:', expr: `x × ${a} = ${prod}`, answer: String(x), explain: `Чтобы найти неизвестный множитель, делим произведение на известный множитель: ${prod} : ${a} = ${x}.` };
+      }
+      case 'g4_multi': {
+        if (Math.random() > 0.45) {
+          const a = this.rnd(125, 345), b = this.rnd(3, 6);
+          return { topicId, kind: 'number', prompt: 'Умножение многозначного числа:', expr: `${a} × ${b} = ?`, answer: String(a * b), explain: `Умножаем по разрядам: ${a} × ${b} = ${a * b}.` };
+        } else {
+          const div = this.rnd(4, 8), quot = this.rnd(112, 165), a = div * quot;
+          return { topicId, kind: 'number', prompt: 'Деление многозначного числа:', expr: `${a} : ${div} = ?`, answer: String(quot), explain: `${a} : ${div} = ${quot} (проверка: ${quot} × ${div} = ${a}).` };
+        }
+      }
+      case 'g4_frac': {
+        const denom = this.rnd(4, 8), num = this.rnd(2, denom - 1), whole = denom * this.rnd(6, 15);
+        const ans = (whole / denom) * num;
+        return { topicId, kind: 'number', prompt: `Найди дробь ${num}/${denom} от числа ${whole}:`, expr: `${num}/${denom} от ${whole} = ?`, answer: String(ans), explain: `1) ${whole} : ${denom} = ${whole / denom}. 2) ${whole / denom} × ${num} = ${ans}.` };
+      }
+      case 'g4_eq': {
+        const sub = this.rnd(25, 45), div = this.rnd(3, 6), right = this.rnd(15, 35);
+        const x = right * div + sub;
+        return { topicId, kind: 'number', prompt: 'Реши сложное уравнение и найди x:', expr: `(x − ${sub}) : ${div} = ${right}`, answer: String(x), explain: `1) x − ${sub} = ${right} × ${div} = ${right * div}. 2) x = ${right * div} + ${sub} = ${x}.` };
+      }
+      case 'g4_motion': {
+        if (Math.random() > 0.45) {
+          const v = this.rnd(55, 85), t = this.rnd(3, 6);
+          return { topicId, kind: 'number', prompt: `Поезд ехал ${t} ч со скоростью ${v} км/ч. Какое расстояние (в км) он прошёл?`, expr: `S = ${v} × ${t} = ?`, answer: String(v * t), explain: `По формуле S = v × t: ${v} × ${t} = ${v * t} км.` };
+        } else {
+          const km = this.rnd(2, 7), m = this.rnd(150, 850);
+          return { topicId, kind: 'number', prompt: `Переведи величину в метры: ${km} км ${m} м`, expr: `${km} км ${m} м = ? м`, answer: String(km * 1000 + m), explain: `В 1 км = 1000 м. Значит ${km} × 1000 + ${m} = ${km * 1000 + m} м.` };
+        }
+      }
+    }
+  }
+};
+
+/* ============================================================================
+   5. ГЛАВНЫЙ КОНТРОЛЛЕР ПРИЛОЖЕНИЯ
+============================================================================ */
+class KotoAcademyApp {
+  constructor() {
+    this.sfx = new SoundFX();
+    this.storageKey = 'kotomatika_academy_v4';
+    this.state = this.loadState();
+
+    this.wardrobeTab = 'free';
+    this.currentGrade = this.state.grade || 2;
+    this.currentTopicId = 'g2_tens100';
+    this.currentStage = 'lesson';
+    this.isClassExam = false;
+
+    this.lessonSteps = [];
+    this.lessonIdx = 0;
+
+    this.pracItem = null;
+    this.pracNum = '';
+    this.pracSign = '+';
+    this.pracLocked = false;
+    this.pracScore = 0;
+    this.pracStreak = 0;
+
+    this.testQuestions = [];
+
+    this.init();
+  }
+
+  loadState() {
+    const today = new Date().toISOString().slice(0, 10);
+    const defaults = {
+      stars: 20,
+      grade: 2,
+      sound: true,
+      fur: 'ginger',
+      hat: 'grad',
+      clothes: 'none',
+      ownedClothes: ['none'],
+      room: [],
+      hunger: 75,
+      happy: 85,
+      diary: [],
+      dailyDate: today,
+      dailyDone: []
+    };
+    try {
+      const raw = localStorage.getItem(this.storageKey);
+      if (raw) {
+        const parsed = { ...defaults, ...JSON.parse(raw) };
+        if (parsed.dailyDate !== today) {
+          parsed.dailyDate = today;
+          parsed.dailyDone = [];
+        }
+        return parsed;
+      }
+    } catch (e) {}
+    return defaults;
+  }
+
+  saveState() {
+    try {
+      localStorage.setItem(this.storageKey, JSON.stringify(this.state));
+    } catch (e) {}
+  }
+
+  toast(msg) {
+    const el = document.getElementById('toastMsg');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+  }
+
+  init() {
+    this.sfx.enabled = this.state.sound;
+    document.getElementById('btnSoundToggle').textContent = this.sfx.enabled ? '🔊' : '🔇';
+    this.syncUI();
+    this.selectGrade(this.currentGrade, false);
+    this.renderWardrobe();
+    this.renderDailyQuests();
+
+    document.addEventListener('keydown', e => {
+      if (this.currentStage !== 'practice') return;
+      if (!document.getElementById('diaryModal').classList.contains('hidden')) return;
+      if (e.key >= '0' && e.key <= '9') this.padDigit(e.key);
+      else if (e.key === 'Backspace') this.padBack();
+      else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (this.pracLocked) this.nextPractice();
+        else this.checkPractice();
+      }
+    });
+  }
+
+  syncUI() {
+    document.getElementById('uiStars').textContent = this.state.stars;
+    document.getElementById('uiStarsCustom').textContent = this.state.stars;
+    document.getElementById('uiDailyBadge').textContent = `${this.state.dailyDone.length}/3`;
+
+    document.getElementById('uiHungerVal').textContent = `${this.state.hunger}%`;
+    document.getElementById('uiHungerBar').style.width = `${this.state.hunger}%`;
+    document.getElementById('uiHappyVal').textContent = `${this.state.happy}%`;
+    document.getElementById('uiHappyBar').style.width = `${this.state.happy}%`;
+
+    const rank = this.state.stars >= 150 ? '👑 Профессор КотоМатики' :
+                 this.state.stars >= 70  ? '🚀 Магистр Счёта' : '🎓 Ученик Академии';
+    document.getElementById('uiCatRankBadge').textContent = rank;
+  }
+
+  toggleSound() {
+    this.sfx.enabled = !this.sfx.enabled;
+    this.state.sound = this.sfx.enabled;
+    this.saveState();
+    document.getElementById('btnSoundToggle').textContent = this.sfx.enabled ? '🔊' : '🔇';
+    if (this.sfx.enabled) this.sfx.click();
+  }
+
+  /* ПЕРЕКЛЮЧЕНИЕ МЕЖДУ ГЛАВНЫМ МЕНЮ И ПРИМЕРОЧНОЙ С ПРИНУДИТЕЛЬНОЙ ОТРИСОВКОЙ 3D-КОТА */
+  showMainScreen() {
+    this.sfx.click();
+    document.getElementById('screenCustom').classList.add('hidden');
+    document.getElementById('screenMain').classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (window.mainCat3D) {
+      window.mainCat3D.forceWakeUp();
+    }
+  }
+
+  showCustomScreen() {
+    this.sfx.meow();
+    document.getElementById('screenMain').classList.add('hidden');
+    const customScreen = document.getElementById('screenCustom');
+    customScreen.classList.remove('hidden');
+    this.renderWardrobe();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (window.customCat3D) {
+      window.customCat3D.forceWakeUp();
+    }
+  }
+
+  /* ПРИМЕРОЧНАЯ: ОКРАС, ШАПКИ, НАРЯДЫ, УГОЩЕНИЯ, КОМНАТА */
+  setWardrobeTab(tab) {
+    this.sfx.click();
+    this.wardrobeTab = tab;
+    document.querySelectorAll('.w-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.wtab === tab);
+    });
+    this.renderWardrobe();
+  }
+
+  renderWardrobe() {
+    const grid = document.getElementById('wardrobeGrid');
+    const items = WARDROBE_ITEMS[this.wardrobeTab] || [];
+
+    grid.innerHTML = items.map(item => {
+      let isEquipped = false;
+      let statusTag = '';
+
+      if (this.wardrobeTab === 'free') {
+        isEquipped = item.kind === 'fur' ? (this.state.fur === item.val) : (this.state.hat === item.val);
+        statusTag = `<span class="shop-tag ${isEquipped ? 'tag-owned' : 'tag-free'}">${isEquipped ? 'Надето ✓' : 'Бесплатно'}</span>`;
+      } else if (this.wardrobeTab === 'clothes') {
+        const owned = this.state.ownedClothes.includes(item.id);
+        isEquipped = this.state.clothes === item.id;
+        if (isEquipped) statusTag = `<span class="shop-tag tag-owned">Надето ✓</span>`;
+        else if (owned) statusTag = `<span class="shop-tag tag-free">В шкафу</span>`;
+        else statusTag = `<span class="shop-tag tag-price">${item.price} ⭐</span>`;
+      } else if (this.wardrobeTab === 'food') {
+        statusTag = `<span class="shop-tag tag-price">${item.price} ⭐</span>`;
+      } else if (this.wardrobeTab === 'room') {
+        const bought = this.state.room.includes(item.id);
+        isEquipped = bought;
+        statusTag = bought
+          ? `<span class="shop-tag tag-owned">В классе ✓</span>`
+          : `<span class="shop-tag tag-price">${item.price} ⭐</span>`;
+      }
+
+      return `
+        <button type="button" class="shop-item ${isEquipped ? 'equipped' : ''}" onclick="app.handleWardrobeClick('${item.id}')">
+          <div class="shop-item-top">
+            <span class="shop-emoji">${item.emoji}</span>
+            ${statusTag}
+          </div>
+          <div class="shop-name">${item.name}</div>
+          <div class="shop-desc">${item.desc}</div>
+        </button>
+      `;
+    }).join('');
+  }
+
+  handleWardrobeClick(itemId) {
+    const items = WARDROBE_ITEMS[this.wardrobeTab] || [];
+    const item = items.find(i => i.id === itemId);
+    if (!item) return;
+
+    if (this.wardrobeTab === 'free') {
+      if (item.kind === 'fur') {
+        this.sfx.meow();
+        this.state.fur = item.val;
+        this.toast(`Выбран ${item.name}`);
+      } else {
+        this.sfx.good();
+        this.state.hat = item.val;
+        this.toast(`Мурзик надел: ${item.name}`);
+      }
+      this.saveState();
+      this.renderWardrobe();
+      if (window.customCat3D) window.customCat3D.drawFrame(performance.now());
+      return;
+    }
+
+    if (this.wardrobeTab === 'clothes') {
+      const owned = this.state.ownedClothes.includes(item.id);
+      if (owned) {
+        this.sfx.click();
+        this.state.clothes = item.id;
+        this.saveState();
+        this.renderWardrobe();
+        if (window.customCat3D) window.customCat3D.drawFrame(performance.now());
+        this.toast(`Надето: ${item.name}`);
+      } else {
+        if (this.state.stars < item.price) {
+          this.sfx.bad();
+          this.toast(`Не хватает звёзд! Нужно ${item.price} ⭐ — реши задания!`);
+          return;
+        }
+        this.sfx.good();
+        this.state.stars -= item.price;
+        this.state.ownedClothes.push(item.id);
+        this.state.clothes = item.id;
+        this.state.happy = Math.min(100, this.state.happy + 15);
+        this.saveState();
+        this.syncUI();
+        this.renderWardrobe();
+        if (window.customCat3D) window.customCat3D.spin360();
+        this.toast(`Куплено и надето: ${item.name}!`);
+      }
+      return;
+    }
+
+    if (this.wardrobeTab === 'food') {
+      if (this.state.stars < item.price) {
+        this.sfx.bad();
+        this.toast(`Не хватает звёзд на угощение! Нужно ${item.price} ⭐`);
+        return;
+      }
+      this.sfx.eat();
+      this.state.stars -= item.price;
+      this.state.hunger = Math.min(100, this.state.hunger + item.hunger);
+      this.state.happy = Math.min(100, this.state.happy + item.happy);
+      this.saveState();
+      this.syncUI();
+      if (window.customCat3D) window.customCat3D.triggerFeedAnimation(item.emoji, item.name);
+      this.toast(`Мурзик с удовольствием съел: ${item.name}!`);
+      return;
+    }
+
+    if (this.wardrobeTab === 'room') {
+      if (this.state.room.includes(item.id)) {
+        this.sfx.click();
+        this.toast(`${item.name} уже стоит в классе!`);
+        return;
+      }
+      if (this.state.stars < item.price) {
+        this.sfx.bad();
+        this.toast(`Не хватает звёзд! Нужно ${item.price} ⭐`);
+        return;
+      }
+      this.sfx.good();
+      this.state.stars -= item.price;
+      this.state.room.push(item.id);
+      this.state.happy = Math.min(100, this.state.happy + 20);
+      this.saveState();
+      this.syncUI();
+      this.renderWardrobe();
+      if (window.customCat3D) window.customCat3D.spin360();
+      this.toast(`Комната улучшена: добавлен «${item.name}»!`);
+    }
+  }
+
+  /* ЕЖЕДНЕВНЫЕ ЗАДАНИЯ */
+  renderDailyQuests() {
+    const quests = [
+      { id: 'q1', title: 'Утренняя разминка', desc: 'Реши 3 примера в режиме Тренировки', reward: 15, targetStage: 'practice' },
+      { id: 'q2', title: 'Внимательный ученик', desc: 'Пройди любой пошаговый Урок до конца', reward: 15, targetStage: 'lesson' },
+      { id: 'q3', title: 'Пятёрка дня', desc: 'Сдай Контрольную работу на оценку 4 или 5', reward: 30, targetStage: 'exam' }
+    ];
+
+    const grid = document.getElementById('dailyQuestsGrid');
+    grid.innerHTML = quests.map(q => {
+      const done = this.state.dailyDone.includes(q.id);
+      return `
+        <div class="daily-card ${done ? 'done' : ''}">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="font-weight:900; font-size:15px;">${q.title}</span>
+              <span class="shop-tag ${done ? 'tag-free' : 'tag-price'}">${done ? 'Выполнено ✓' : `+${q.reward} ⭐`}</span>
+            </div>
+            <div style="font-size:12px; color:var(--text-muted);">${q.desc}</div>
+          </div>
+          <button type="button" class="btn ${done ? 'btn-icon' : 'btn-primary'}" style="width:100%; padding:9px;" onclick="app.launchDailyQuest('${q.targetStage}')">
+            ${done ? 'Выполнено сегодня 🎉' : 'Выполнить задание ➔'}
+          </button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  completeDailyQuest(qId, reward) {
+    if (this.state.dailyDone.includes(qId)) return;
+    this.state.dailyDone.push(qId);
+    this.state.stars += reward;
+    this.saveState();
+    this.syncUI();
+    this.renderDailyQuests();
+    this.toast(`Ежедневное задание выполнено! Награда: +${reward} ⭐`);
+  }
+
+  launchDailyQuest(target) {
+    const firstTopic = (SCHOOL_TOPICS[this.currentGrade] || [])[0]?.id || 'g2_tens100';
+    if (target === 'exam') this.startClassExam();
+    else this.openTopic(firstTopic, target);
+  }
+
+  /* ВЫБОР КЛАССА И ТЕМ */
+  selectGrade(grade, withSound = true) {
+    if (withSound) this.sfx.click();
+    this.currentGrade = grade;
+    this.state.grade = grade;
+    this.saveState();
+
+    document.querySelectorAll('.grade-card').forEach(card => {
+      card.classList.toggle('active', Number(card.dataset.grade) === grade);
+    });
+
+    document.getElementById('topicsSectionTitle').textContent = `📚 Темы программы: ${grade} класс`;
+    document.getElementById('examBannerTitle').textContent = `Итоговая контрольная работа за ${grade} класс (5 заданий + оценка)`;
+
+    const topics = SCHOOL_TOPICS[grade] || [];
+    const grid = document.getElementById('topicsGrid');
+    grid.innerHTML = topics.map(t => {
+      const history = this.state.diary.filter(d => d.topicId === t.id);
+      const best = history.length ? Math.max(...history.map(h => h.grade)) : null;
+      const badgeGrade = best ? `<span class="shop-tag ${best >= 4 ? 'tag-free' : 'tag-price'}">Оценка: ${best}</span>` : '';
+
+      return `
+        <div class="topic-card">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+              <span class="badge-glass" style="font-size:11px;">${t.badge}</span>
+              ${badgeGrade}
+            </div>
+            <div style="font-size:16px; font-weight:900;">${t.title}</div>
+            <div style="font-size:13px; color:var(--text-muted); margin-top:4px;">${t.desc}</div>
+          </div>
+          <div class="topic-actions">
+            <button type="button" class="btn btn-mini lesson" onclick="app.openTopic('${t.id}', 'lesson')">📖 Урок</button>
+            <button type="button" class="btn btn-mini practice" onclick="app.openTopic('${t.id}', 'practice')">🎮 Тренировка</button>
+            <button type="button" class="btn btn-mini test" onclick="app.openTopic('${t.id}', 'test')">✍️ Тест</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  openTopic(topicId, stage = 'lesson') {
+    this.sfx.click();
+    this.isClassExam = false;
+    this.currentTopicId = topicId;
+
+    const all = Object.values(SCHOOL_TOPICS).flat();
+    const meta = all.find(x => x.id === topicId);
+    document.getElementById('wsTitle').textContent = meta ? meta.title : 'Занятие';
+    document.getElementById('wsStagePills').classList.remove('hidden');
+
+    const ws = document.getElementById('workspace');
+    ws.classList.remove('hidden');
+    ws.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    this.switchStage(stage);
+  }
+
+  startClassExam() {
+    this.sfx.click();
+    this.isClassExam = true;
+    this.currentTopicId = `exam_grade_${this.currentGrade}`;
+    document.getElementById('wsTitle').textContent = `Контрольная работа • ${this.currentGrade} класс (5 заданий)`;
+    document.getElementById('wsStagePills').classList.add('hidden');
+
+    const ws = document.getElementById('workspace');
+    ws.classList.remove('hidden');
+    ws.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    this.switchStage('test');
+  }
+
+  closeWorkspace() {
+    this.sfx.click();
+    document.getElementById('workspace').classList.add('hidden');
+    this.selectGrade(this.currentGrade, false);
+  }
+
+  switchStage(stage) {
+    this.currentStage = stage;
+    ['stageLesson', 'stagePractice', 'stageTest', 'stageResult'].forEach(id => {
+      document.getElementById(id).classList.add('hidden');
+    });
+
+    document.querySelectorAll('.stage-pill').forEach(p => {
+      p.classList.toggle('active', p.dataset.stage === stage);
+    });
+
+    const subtitles = {
+      lesson: 'Этап 1 • Наглядный урок с Мурзиком',
+      practice: 'Этап 2 • Закрепление на примерах',
+      test: this.isClassExam ? `Итоговая контрольная работа (${this.currentGrade} класс)` : 'Этап 3 • Проверка знаний по теме',
+      result: 'Результаты проверки и оценка'
+    };
+    document.getElementById('wsSubtitle').textContent = subtitles[stage] || '';
+
+    if (stage === 'lesson') {
+      document.getElementById('stageLesson').classList.remove('hidden');
+      this.lessonSteps = MathCore.buildLessonSteps(this.currentTopicId);
+      this.lessonIdx = 0;
+      this.renderLesson();
+    } else if (stage === 'practice') {
+      document.getElementById('stagePractice').classList.remove('hidden');
+      this.pracScore = 0;
+      this.pracStreak = 0;
+      document.getElementById('pracCorrectStat').textContent = '0';
+      document.getElementById('pracStreakStat').textContent = '0';
+      this.nextPractice();
+    } else if (stage === 'test') {
+      document.getElementById('stageTest').classList.remove('hidden');
+      this.buildTest();
+    } else if (stage === 'result') {
+      document.getElementById('stageResult').classList.remove('hidden');
+    }
+  }
+
+  /* УРОК */
+  renderLesson() {
+    const step = this.lessonSteps[this.lessonIdx];
+    document.getElementById('lessonStepCount').textContent = `Шаг ${this.lessonIdx + 1} из ${this.lessonSteps.length}`;
+    document.getElementById('lessonCatSpeech').innerHTML = step.speech;
+    document.getElementById('lessonBoard').innerHTML = step.html;
+    document.getElementById('btnLessonPrev').disabled = this.lessonIdx === 0;
+    document.getElementById('btnLessonNext').textContent =
+      this.lessonIdx >= this.lessonSteps.length - 1 ? 'К тренировке 🎮 ➔' : 'Следующий шаг →';
+  }
+
+  lessonPrev() {
+    if (this.lessonIdx > 0) {
+      this.sfx.click();
+      this.lessonIdx--;
+      this.renderLesson();
+    }
+  }
+
+  lessonNext() {
+    this.sfx.click();
+    if (this.lessonIdx < this.lessonSteps.length - 1) {
+      this.lessonIdx++;
+      this.renderLesson();
+    } else {
+      this.completeDailyQuest('q2', 15);
+      this.switchStage('practice');
+    }
+  }
+
+  lessonNewExample() {
+    this.sfx.meow();
+    this.lessonSteps = MathCore.buildLessonSteps(this.currentTopicId);
+    this.lessonIdx = 0;
+    this.renderLesson();
+  }
+
+  /* ТРЕНИРОВКА */
+  nextPractice() {
+    this.pracItem = MathCore.makeQuestion(this.currentTopicId);
+    this.pracNum = '';
+    this.pracSign = '+';
+    this.pracLocked = false;
+
+    document.getElementById('pracPrompt').textContent = this.pracItem.prompt;
+    document.getElementById('pracExpr').textContent = this.pracItem.expr;
+    document.getElementById('pracFeedback').classList.add('hidden');
+
+    const wrap = document.getElementById('pracInputWrap');
+    const pad = document.getElementById('pracNumpad');
+
+    if (this.pracItem.kind === 'compare') {
+      pad.classList.add('hidden');
+      wrap.innerHTML = `
+        <div style="display:flex; gap:12px; justify-content:center; margin-top:8px;">
+          <button type="button" class="btn btn-primary" style="font-size:24px; padding:12px 24px;" onclick="app.checkPracticeCompare('<')">&lt;</button>
+          <button type="button" class="btn btn-purple" style="font-size:24px; padding:12px 24px;" onclick="app.checkPracticeCompare('=')">=</button>
+          <button type="button" class="btn btn-primary" style="font-size:24px; padding:12px 24px;" onclick="app.checkPracticeCompare('>')">&gt;</button>
+        </div>
+      `;
+    } else if (this.pracItem.kind === 'equality') {
+      pad.classList.remove('hidden');
+      wrap.innerHTML = `
+        <div style="display:flex; gap:10px; align-items:center; justify-content:center; margin-top:8px;">
+          <button type="button" id="btnEqPlus" class="btn btn-primary" style="font-size:22px; padding:10px 18px;" onclick="app.setEqSign('+')">+</button>
+          <button type="button" id="btnEqMinus" class="btn btn-icon" style="font-size:22px; padding:10px 18px;" onclick="app.setEqSign('−')">−</button>
+          <div class="exam-input" style="min-width:110px;" id="pracNumBox">?</div>
+        </div>
+      `;
+    } else {
+      pad.classList.remove('hidden');
+      wrap.innerHTML = `<div class="exam-input" style="min-width:150px; margin-top:6px;" id="pracNumBox">?</div>`;
+    }
+  }
+
+  setEqSign(s) {
+    if (this.pracLocked) return;
+    this.sfx.click();
+    this.pracSign = s;
+    document.getElementById('btnEqPlus').className = s === '+' ? 'btn btn-primary' : 'btn btn-icon';
+    document.getElementById('btnEqMinus').className = s === '−' ? 'btn btn-purple' : 'btn btn-icon';
+  }
+
+  padDigit(d) {
+    if (this.pracLocked || this.pracNum.length >= 5) return;
+    this.sfx.click();
+    this.pracNum = this.pracNum === '0' ? d : this.pracNum + d;
+    const box = document.getElementById('pracNumBox');
+    if (box) box.textContent = this.pracNum || '?';
+  }
+
+  padBack() {
+    if (this.pracLocked) return;
+    this.sfx.click();
+    this.pracNum = this.pracNum.slice(0, -1);
+    const box = document.getElementById('pracNumBox');
+    if (box) box.textContent = this.pracNum || '?';
+  }
+
+  checkPracticeCompare(sign) {
+    if (this.pracLocked) return;
+    this.finishPracticeStep(sign === this.pracItem.answer, sign);
+  }
+
+  checkPractice() {
+    if (this.pracLocked || !this.pracNum) return;
+    if (this.pracItem.kind === 'equality') {
+      const ok = this.pracSign === this.pracItem.expectedSign && this.pracNum === this.pracItem.expectedNum;
+      this.finishPracticeStep(ok, `${this.pracSign} ${this.pracNum}`);
+    } else {
+      this.finishPracticeStep(this.pracNum === this.pracItem.answer, this.pracNum);
+    }
+  }
+
+  finishPracticeStep(isOk, given) {
+    this.pracLocked = true;
+    document.getElementById('pracNumpad').classList.add('hidden');
+    const fb = document.getElementById('pracFeedback');
+    fb.classList.remove('hidden');
+
+    if (isOk) {
+      this.sfx.good();
+      this.pracScore++;
+      this.pracStreak++;
+      this.state.stars += 3;
+      this.saveState();
+      this.syncUI();
+
+      document.getElementById('pracCorrectStat').textContent = this.pracScore;
+      document.getElementById('pracStreakStat').textContent = this.pracStreak;
+      fb.style.background = 'rgba(0, 230, 118, 0.14)';
+      fb.style.border = '1px solid var(--green)';
+      document.getElementById('pracFbTitle').textContent = '🎉 Правильно! +3 ⭐';
+      document.getElementById('pracFbDesc').textContent = this.pracItem.explain;
+
+      if (this.pracScore >= 3) this.completeDailyQuest('q1', 15);
+    } else {
+      this.sfx.bad();
+      this.pracStreak = 0;
+      document.getElementById('pracStreakStat').textContent = '0';
+      fb.style.background = 'rgba(255, 82, 82, 0.14)';
+      fb.style.border = '1px solid var(--red)';
+      document.getElementById('pracFbTitle').textContent = `🐱 Ошибка (твой ответ: ${given}). Верно: ${this.pracItem.answer}`;
+      document.getElementById('pracFbDesc').textContent = `💡 Объяснение Мурзика: ${this.pracItem.explain}`;
+    }
+  }
+
+  /* КОНТРОЛЬНАЯ РАБОТА (5 ЗАДАНИЙ) */
+  buildTest() {
+    document.getElementById('testAlert').classList.add('hidden');
+    if (this.isClassExam) {
+      const topics = SCHOOL_TOPICS[this.currentGrade] || [];
+      this.testQuestions = [];
+      for (let i = 0; i < 5; i++) {
+        const t = topics[i % topics.length];
+        const q = MathCore.makeQuestion(t.id);
+        q.header = `Задание №${i + 1} (${t.title})`;
+        this.testQuestions.push(q);
+      }
+    } else {
+      this.testQuestions = [];
+      for (let i = 0; i < 5; i++) {
+        const q = MathCore.makeQuestion(this.currentTopicId);
+        q.header = `Задание №${i + 1}`;
+        this.testQuestions.push(q);
+      }
+    }
+
+    const list = document.getElementById('testList');
+    list.innerHTML = this.testQuestions.map((q, idx) => {
+      let inputHtml = '';
+      if (q.kind === 'compare') {
+        inputHtml = `
+          <select id="tAns_${idx}" class="exam-select">
+            <option value="">?</option>
+            <option value="<">&lt;</option>
+            <option value="=">=</option>
+            <option value=">">&gt;</option>
+          </select>
+        `;
+      } else if (q.kind === 'equality') {
+        inputHtml = `
+          <div style="display:flex; gap:8px; align-items:center;">
+            <select id="tSign_${idx}" class="exam-select">
+              <option value="">знак</option>
+              <option value="+">+</option>
+              <option value="−">−</option>
+            </select>
+            <input type="number" inputmode="numeric" id="tAns_${idx}" class="exam-input" placeholder="число">
+          </div>
+        `;
+      } else {
+        inputHtml = `<input type="number" inputmode="numeric" id="tAns_${idx}" class="exam-input" placeholder="Ответ">`;
+      }
+
+      return `
+        <div class="exam-item">
+          <div style="font-size:12px; font-weight:800; color:var(--purple); margin-bottom:4px;">${q.header}</div>
+          <div style="font-size:14px; color:#e2e8f0; margin-bottom:10px;">${q.prompt}</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div style="font-size:22px; font-weight:900;">${q.expr}</div>
+            ${inputHtml}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  submitTest() {
+    for (let i = 0; i < this.testQuestions.length; i++) {
+      const q = this.testQuestions[i];
+      const v = (document.getElementById(`tAns_${i}`)?.value || '').trim();
+      if (!v || (q.kind === 'equality' && !(document.getElementById(`tSign_${i}`)?.value || '').trim())) {
+        this.sfx.bad();
+        document.getElementById('testAlert').classList.remove('hidden');
+        return;
+      }
+    }
+
+    let okCount = 0;
+    const details = this.testQuestions.map((q, i) => {
+      const ans = document.getElementById(`tAns_${i}`).value.trim();
+      let isOk = false;
+      let given = ans;
+      if (q.kind === 'equality') {
+        const s = document.getElementById(`tSign_${i}`).value.trim();
+        given = `${s} ${ans}`;
+        isOk = s === q.expectedSign && ans === q.expectedNum;
+      } else {
+        isOk = ans === q.answer;
+      }
+      if (isOk) okCount++;
+      return { q, isOk, given };
+    });
+
+    const total = this.testQuestions.length;
+    const grade = okCount === 5 ? 5 : okCount === 4 ? 4 : okCount === 3 ? 3 : 2;
+    const starsEarned = okCount * 5 + (grade === 5 ? 15 : grade === 4 ? 5 : 0);
+
+    this.state.stars += starsEarned;
+    this.state.diary.unshift({
+      topicId: this.currentTopicId,
+      title: document.getElementById('wsTitle').textContent,
+      grade,
+      score: `${okCount}/${total}`,
+      date: new Date().toLocaleDateString('ru-RU')
+    });
+    this.saveState();
+    this.syncUI();
+
+    if (grade >= 4) this.completeDailyQuest('q3', 30);
+
+    this.switchStage('result');
+
+    const gradeEl = document.getElementById('resGradeNum');
+    gradeEl.textContent = grade;
+    gradeEl.style.color = grade === 5 ? 'var(--green)' : grade === 4 ? 'var(--cyan)' : grade === 3 ? 'var(--amber)' : 'var(--red)';
+
+    if (grade >= 4) {
+      this.sfx.good();
+      if (window.mainCat3D) window.mainCat3D.spin360();
+      document.getElementById('resVerdict').textContent = `Тема закреплена! Оценка ${grade} 🎉`;
+      document.getElementById('resSubVerdict').textContent = 'Мурзик гордится тобой! Открой примерочную у доски и порадуй котика вкусняшкой или новым нарядом!';
+    } else {
+      this.sfx.bad();
+      document.getElementById('resVerdict').textContent = `Тема пока не закреплена (Оценка ${grade}) 💪`;
+      document.getElementById('resSubVerdict').textContent = 'Посмотри разбор ошибок ниже, пройди Урок ещё раз — и легко исправишь на пятёрку!';
+    }
+
+    document.getElementById('resScoreText').textContent = `${okCount}/${total}`;
+    document.getElementById('resStarsText').textContent = `+${starsEarned} ⭐`;
+
+    document.getElementById('resBreakdown').innerHTML = details.map((d, idx) => `
+      <div class="exam-item" style="border-color:${d.isOk ? 'rgba(0,230,118,0.45)' : 'rgba(255,82,82,0.5)'};">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <b>${idx + 1}. ${d.q.expr}</b>
+          <span class="shop-tag ${d.isOk ? 'tag-free' : 'tag-price'}">
+            ${d.isOk ? `✓ Верно (${d.given})` : `✕ Твой ответ: ${d.given} | Верно: ${d.q.answer}`}
+          </span>
+        </div>
+        ${!d.isOk ? `<div style="font-size:13px; color:#cbd5e1; margin-top:6px;">💡 ${d.q.explain}</div>` : ''}
+      </div>
+    `).join('');
+  }
+
+  /* ДНЕВНИК */
+  openDiary() {
+    this.sfx.click();
+    const list = document.getElementById('diaryList');
+    if (!this.state.diary.length) {
+      list.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:24px;">Пока нет оценок. Реши первую контрольную! 🚀</div>`;
+    } else {
+      list.innerHTML = this.state.diary.map(d => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-input); padding:12px; border-radius:14px; border:1px solid var(--border-soft);">
+          <div>
+            <div style="font-weight:800; font-size:14px;">${d.title}</div>
+            <div style="font-size:11px; color:var(--text-muted);">${d.date} • Верно: ${d.score}</div>
+          </div>
+          <div style="font-size:22px; font-weight:900; color:${d.grade >= 4 ? 'var(--green)' : d.grade === 3 ? 'var(--amber)' : 'var(--red)'};">${d.grade}</div>
+        </div>
+      `).join('');
+    }
+    document.getElementById('diaryModal').classList.remove('hidden');
+  }
+
+  closeDiary() {
+    this.sfx.click();
+    document.getElementById('diaryModal').classList.add('hidden');
+  }
+
+  resetAllData() {
+    localStorage.removeItem(this.storageKey);
+    this.state = this.loadState();
+    this.syncUI();
+    this.renderWardrobe();
+    this.renderDailyQuests();
+    this.selectGrade(2, false);
+    this.openDiary();
+    this.toast('Прогресс сброшен!');
+  }
+}
+
+/* ============================================================================
+   6. ЗАПУСК ПРИЛОЖЕНИЯ И ОБЕИХ 3D-СЦЕН ПОСЛЕ ЗАГРУЗКИ СТРАНИЦЫ
+============================================================================ */
+let app, mainCat3D, customCat3D;
+window.onload = function () {
+  app = new KotoAcademyApp();
+  mainCat3D = new Cat3DScene('mainCatCanvas', 'showcase');
+  customCat3D = new Cat3DScene('customCatCanvas', 'chalkboard');
+  mainCat3D.renderLoop();
+  customCat3D.renderLoop();
+};
+</script>
+</body>
+</html>
